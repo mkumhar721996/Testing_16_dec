@@ -1,0 +1,189 @@
+schema: 1
+revision: 1
+based_on:
+  revision: null
+  ref: ''
+provenance:
+  source: architecture-bootstrap
+  work_item_id: TESTING-16-DEC-CHORE-002
+  run_id: run_6e3ba52b9d93
+  ref: run:run_6e3ba52b9d93
+nodes:
+- id: component:common-api
+  name: Common API
+  kind: api_service
+  layer: ''
+  repo: conn-github-e2ee5e41a20848208c1721467469dd18
+  directory: apps/api
+  owner: ''
+  tech:
+    framework: NestJS
+    language: TypeScript
+    package_manager: pnpm
+    testing_tool_e2e: Supertest
+    testing_tool_unit: Jest
+  responsibility: Single shared backend holding the common business logic and data access used by both
+    the web and mobile clients.
+  serves: []
+  rule: Shared business logic lives only in the Common API; clients contain presentation logic only.
+  adrs:
+  - ADR-0003
+  status: existing
+  external: false
+- id: component:identity-provider
+  name: Identity Provider
+  kind: managed_service
+  layer: external
+  repo: conn-github-e2ee5e41a20848208c1721467469dd18
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: Auth0
+  responsibility: Managed identity provider that signs users in and issues tokens the Common API validates;
+    runs on Auth0.
+  serves: []
+  rule: Users authenticate only through the managed Identity Provider; the Common API never stores passwords.
+  adrs:
+  - ADR-0005
+  status: existing
+  external: false
+- id: component:mobile-app
+  name: Mobile App
+  kind: mobile
+  layer: ''
+  repo: conn-github-e2ee5e41a20848208c1721467469dd18
+  directory: apps/mobile
+  owner: ''
+  tech:
+    framework: React Native
+    language: TypeScript
+    package_manager: pnpm
+    testing_tool_unit: Jest
+  responsibility: Mobile client of the common application, giving mobile users the same shared functionality
+    through the Common API.
+  serves: []
+  rule: The Mobile App reaches all data and business logic only through the Common API.
+  adrs:
+  - ADR-0002
+  status: existing
+  external: false
+- id: component:relational-database
+  name: Relational Database
+  kind: infrastructure
+  layer: ''
+  repo: conn-github-e2ee5e41a20848208c1721467469dd18
+  directory: ''
+  owner: ''
+  tech:
+    managed_service: PostgreSQL
+  responsibility: Primary datastore owned by the Common API; runs on PostgreSQL.
+  serves: []
+  rule: Only the Common API reads or writes the Relational Database.
+  adrs:
+  - ADR-0004
+  status: existing
+  external: false
+- id: component:web-app
+  name: Web App
+  kind: web_ui
+  layer: ''
+  repo: conn-github-e2ee5e41a20848208c1721467469dd18
+  directory: apps/web
+  owner: ''
+  tech:
+    framework: React
+    language: TypeScript
+    package_manager: pnpm
+    styling: Tailwind CSS
+    testing_tool_e2e: Playwright
+    testing_tool_unit: Vitest
+  responsibility: Browser client of the common application, giving web users the shared functionality
+    through the Common API.
+  serves: []
+  rule: The Web App reaches all data and business logic only through the Common API.
+  adrs:
+  - ADR-0001
+  status: existing
+  external: false
+- id: external:auth0
+  name: Auth0
+  kind: external_system
+  layer: ''
+  repo: ''
+  directory: ''
+  owner: ''
+  tech: {}
+  responsibility: ''
+  serves: []
+  rule: ''
+  adrs: []
+  status: existing
+  external: true
+edges:
+- id: component:common-api>component:identity-provider
+  from: component:common-api
+  to: component:identity-provider
+  kind: sync
+  protocol: http
+  direction: forward
+  label: token validation
+  status: planned
+  adrs:
+  - ADR-0003
+  - ADR-0005
+- id: component:common-api>component:relational-database
+  from: component:common-api
+  to: component:relational-database
+  kind: sync
+  protocol: postgresql
+  direction: forward
+  label: SQL
+  status: planned
+  adrs:
+  - ADR-0003
+  - ADR-0004
+- id: component:common-api>external:auth0
+  from: component:common-api
+  to: external:auth0
+  kind: sync
+  protocol: http
+  direction: forward
+  label: ''
+  status: existing
+  adrs:
+  - ADR-0003
+- id: component:mobile-app>component:common-api
+  from: component:mobile-app
+  to: component:common-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0002
+  - ADR-0003
+- id: component:web-app>component:common-api
+  from: component:web-app
+  to: component:common-api
+  kind: sync
+  protocol: http
+  direction: forward
+  label: HTTPS/JSON
+  status: planned
+  adrs:
+  - ADR-0001
+  - ADR-0003
+boundaries: []
+history:
+- revision: 1
+  based_on:
+    revision: null
+    ref: ''
+  source: architecture-bootstrap
+  work_item_id: TESTING-16-DEC-CHORE-002
+  run_id: run_6e3ba52b9d93
+  ref: run:run_6e3ba52b9d93
+  at: '2026-12-17T08:16:10.317109+00:00'
+  by: usr_664163e8e635
+  summary: First version

@@ -1,0 +1,112 @@
+version: 2
+components:
+  comp_web_app:
+    name: Web App
+    repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
+    kind: web_ui
+    directory: apps/web
+    integrations:
+    - to: comp_common_api
+      interaction: sync
+      via: http
+      status: planned
+      evidence: Common Web Application for all web and Mobile Applications
+      label: HTTPS/JSON
+    rule: The Web App reaches all data and business logic only through the Common
+      API.
+    adr: ADR-0001
+    stack:
+      choices:
+        styling: Tailwind CSS
+        language: TypeScript
+        framework: React
+        package_manager: pnpm
+        testing_tool_e2e: Playwright
+        testing_tool_unit: Vitest
+  comp_mobile_app:
+    name: Mobile App
+    repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
+    kind: mobile
+    directory: apps/mobile
+    integrations:
+    - to: comp_common_api
+      interaction: sync
+      via: http
+      status: planned
+      evidence: Common Web Application for all web and Mobile Applications
+      label: HTTPS/JSON
+    rule: The Mobile App reaches all data and business logic only through the Common
+      API.
+    adr: ADR-0002
+    stack:
+      choices:
+        language: TypeScript
+        framework: React Native
+        package_manager: pnpm
+        testing_tool_unit: Jest
+  comp_common_api:
+    name: Common API
+    repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
+    kind: api_service
+    directory: apps/api
+    integrations:
+    - to: comp_relational_database
+      interaction: sync
+      via: postgresql
+      status: planned
+      evidence: 'Accepted: PostgreSQL (my recommendation)'
+      label: SQL
+    - to: comp_identity_provider
+      interaction: sync
+      via: http
+      auth:
+        scheme: oidc
+        idp: comp_identity_provider
+      status: planned
+      evidence: 'Accepted: Managed identity provider (e.g. Auth0 or Cognito)'
+      label: token validation
+    - to: external:auth0
+      interaction: sync
+      via: http
+      status: planned
+      evidence: 'Accepted: Auth0 (my recommendation; cloud-neutral while hosting is
+        open)'
+    rule: Shared business logic lives only in the Common API; clients contain presentation
+      logic only.
+    adr: ADR-0003
+    stack:
+      choices:
+        language: TypeScript
+        framework: NestJS
+        package_manager: pnpm
+        testing_tool_e2e: Supertest
+        testing_tool_unit: Jest
+  comp_relational_database:
+    name: Relational Database
+    repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
+    kind: infrastructure
+    rule: Only the Common API reads or writes the Relational Database.
+    adr: ADR-0004
+    stack:
+      choices:
+        managed_service: PostgreSQL
+  comp_identity_provider:
+    name: Identity Provider
+    repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
+    kind: managed_service
+    identity:
+      provider: auth0
+      hosting: managed
+      protocols:
+      - oidc
+      - oauth2
+      - jwt
+      token: jwt
+      user_store: provider
+    layer: external
+    rule: Users authenticate only through the managed Identity Provider; the Common
+      API never stores passwords.
+    adr: ADR-0005
+    stack:
+      choices:
+        managed_service: Auth0
