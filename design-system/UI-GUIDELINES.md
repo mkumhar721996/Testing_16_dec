@@ -26,6 +26,7 @@ The product is a work-management web app: people scan lists of records, open one
 - **Status is a `.badge` (neutral, success, warning, danger);** colour is paired with a text label.
 - **Feedback:** `.toast` for the result of a completed action, `.alert` for a state that persists on the page, `.empty-state` with one next action for empty lists, `.skeleton` while a list loads and `.spinner` only inside a button or small area.
 - **Forms:** one column, each control in a `.field` with a label above, hint below, and the error replacing the hint with `.is-invalid`. Single-column forms are quicker to fill and read well on a phone.
+- **Standard controls are `.btn` (with a variant class), `.input`, `.select` and `.textarea`, always inside a `.field` for form controls.** Every button and text control looks and behaves the same everywhere, and a token change reaches all of them at once. Application code that styles its own buttons or fields is drift to be reviewed and migrated screen by screen, not copied into new designs.
 - **Spacing comes from `.stack`, `.cluster` and `.grid`,** never ad-hoc margins, so rhythm stays consistent.
 
 ## Theme
