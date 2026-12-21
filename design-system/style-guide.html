@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Style guide</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="prototype-utils.css">
+  <style>
+    .sg { max-width: var(--size-content-max); margin: 0 auto; padding: var(--space-4) var(--space-3) var(--space-6); display: flex; flex-direction: column; gap: var(--space-5); }
+    .sg section { display: flex; flex-direction: column; gap: var(--space-3); }
+    .sg h2 { padding-bottom: var(--space-2); border-bottom: var(--border-width) solid var(--color-border); }
+    .sg h3 { color: var(--color-fg-muted); font-size: var(--font-size-sm); font-weight: var(--font-weight-medium); }
+    .sw { display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--font-size-sm); }
+    .sw-chip { height: var(--size-control-lg); border-radius: var(--radius-md); border: var(--border-width) solid var(--color-border); }
+    .sw small { color: var(--color-fg-muted); }
+    .sg-bar { background: var(--color-primary); height: var(--space-3); border-radius: var(--radius-sm); }
+    .sg-row { display: flex; align-items: center; gap: var(--space-3); font-size: var(--font-size-sm); }
+    .sg-row code { min-width: 10em; }
+    .sg-box { background: var(--color-info-subtle); border: var(--border-width) solid var(--color-primary); }
+    .frame { position: relative; transform: translateZ(0); overflow: hidden; height: var(--size-frame-height); border: var(--border-width) dashed var(--color-border-strong); border-radius: var(--radius-lg); background: var(--color-bg-subtle); padding: var(--space-3); }
+    .frame-tall { height: calc(var(--size-frame-height) + var(--space-6)); }
+    .sample { padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+    .pad-top { padding-top: var(--space-6); }
+    .rendered-guidelines { max-width: calc(var(--size-modal-width) * 2); }
+    .rendered-guidelines ul { margin: 0; padding-left: var(--space-4); display: flex; flex-direction: column; gap: var(--space-2); }
+  </style>
+</head>
+<body>
+<div class="sg">
+  <header>
+    <h1>Style guide</h1>
+    <p class="text-muted">Every token and component class, rendered live from tokens.css and prototype-utils.css.</p>
+  </header>
+
+  <section id="colors">
+    <h2>Colour tokens</h2>
+    <div class="grid">
+      <div class="sw"><div class="sw-chip" style="background:var(--color-fg)"></div><code>color-fg</code><small>Default text</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-fg-muted)"></div><code>color-fg-muted</code><small>Secondary text, hints</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-bg)"></div><code>color-bg</code><small>Page and surface</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-bg-subtle)"></div><code>color-bg-subtle</code><small>Hover, skeleton, sidebar</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-border)"></div><code>color-border</code><small>Dividers, cards</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-border-strong)"></div><code>color-border-strong</code><small>Form controls</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-primary)"></div><code>color-primary</code><small>Primary action</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-primary-hover)"></div><code>color-primary-hover</code><small>Primary hover</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-on-primary)"></div><code>color-on-primary</code><small>Text on solid fills</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-focus)"></div><code>color-focus</code><small>Focus ring</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-danger)"></div><code>color-danger</code><small>Destructive, errors</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-danger-hover)"></div><code>color-danger-hover</code><small>Danger hover</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-danger-subtle)"></div><code>color-danger-subtle</code><small>Danger tint</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-success)"></div><code>color-success</code><small>Success</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-success-subtle)"></div><code>color-success-subtle</code><small>Success tint</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-warning)"></div><code>color-warning</code><small>Warning</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-warning-subtle)"></div><code>color-warning-subtle</code><small>Warning tint</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-info)"></div><code>color-info</code><small>Info</small></div>
+      <div class="sw"><div class="sw-chip" style="background:var(--color-info-subtle)"></div><code>color-info-subtle</code><small>Info tint</small></div>
+    </div>
+    <h3>Foreground on background</h3>
+    <div class="cluster">
+      <div class="sample">color-fg on color-bg</div>
+      <div class="sample text-muted">color-fg-muted on color-bg</div>
+      <div class="sample" style="background:var(--color-bg-subtle)">color-fg on color-bg-subtle</div>
+      <div class="sample" style="background:var(--color-primary);color:var(--color-on-primary)">color-on-primary on color-primary</div>
+    </div>
+  </section>
+
+  <section id="type">
+    <h2>Typography tokens</h2>
+    <div class="stack-sm stack">
+      <div class="sg-row"><code>font-size-xl</code><span style="font-size:var(--font-size-xl);font-weight:var(--font-weight-bold)">Page title</span></div>
+      <div class="sg-row"><code>font-size-lg</code><span style="font-size:var(--font-size-lg);font-weight:var(--font-weight-bold)">Section heading</span></div>
+      <div class="sg-row"><code>font-size-md</code><span style="font-size:var(--font-size-md)">Body text for reading</span></div>
+      <div class="sg-row"><code>font-size-sm</code><span style="font-size:var(--font-size-sm)">Small text, table cells, metadata</span></div>
+      <div class="sg-row"><code>font-weight-regular</code><span style="font-weight:var(--font-weight-regular)">Regular weight</span></div>
+      <div class="sg-row"><code>font-weight-medium</code><span style="font-weight:var(--font-weight-medium)">Medium weight</span></div>
+      <div class="sg-row"><code>font-weight-bold</code><span style="font-weight:var(--font-weight-bold)">Bold weight</span></div>
+      <div class="sg-row"><code>font-family-base</code><span style="font-family:var(--font-family-base)">The quick brown fox jumps over the lazy dog</span></div>
+      <div class="sg-row"><code>font-family-mono</code><span style="font-family:var(--font-family-mono)">const answer = 42;</span></div>
+      <div class="sg-row"><code>line-height-tight</code><span style="line-height:var(--line-height-tight);display:block;max-width:20em">Tight line height for headings that wrap onto two lines.</span></div>
+      <div class="sg-row"><code>line-height-base</code><span style="line-height:var(--line-height-base);display:block;max-width:20em">Base line height for body copy that wraps onto two lines.</span></div>
+    </div>
+  </section>
+
+  <section id="space">
+    <h2>Spacing, radius, border and size tokens</h2>
+    <div class="stack stack-sm">
+      <div class="sg-row"><code>space-1</code><div class="sg-bar" style="width:var(--space-1)"></div></div>
+      <div class="sg-row"><code>space-2</code><div class="sg-bar" style="width:var(--space-2)"></div></div>
+      <div class="sg-row"><code>space-3</code><div class="sg-bar" style="width:var(--space-3)"></div></div>
+      <div class="sg-row"><code>space-4</code><div class="sg-bar" style="width:var(--space-4)"></div></div>
+      <div class="sg-row"><code>space-5</code><div class="sg-bar" style="width:var(--space-5)"></div></div>
+      <div class="sg-row"><code>space-6</code><div class="sg-bar" style="width:var(--space-6)"></div></div>
+    </div>
+    <div class="cluster">
+      <div class="sw"><div class="sw-chip sg-box" style="width:var(--size-control-lg);border-radius:var(--radius-sm)"></div><code>radius-sm</code></div>
+      <div class="sw"><div class="sw-chip sg-box" style="width:var(--size-control-lg);border-radius:var(--radius-md)"></div><code>radius-md</code></div>
+      <div class="sw"><div class="sw-chip sg-box" style="width:var(--size-control-lg);border-radius:var(--radius-lg)"></div><code>radius-lg</code></div>
+      <div class="sw"><div class="sw-chip sg-box" style="width:var(--size-control-lg);border-radius:var(--radius-full)"></div><code>radius-full</code></div>
+    </div>
+    <div class="stack stack-sm">
+      <div class="sg-row"><code>border-width</code><div style="width:var(--size-nav-width);border-top:var(--border-width) solid var(--color-fg)"></div></div>
+      <div class="sg-row"><code>border-width-thick</code><div style="width:var(--size-nav-width);border-top:var(--border-width-thick) solid var(--color-fg)"></div></div>
+      <div class="sg-row"><code>border-width-check</code><div style="width:var(--size-nav-width);border-top:var(--border-width-check) solid var(--color-fg)"></div></div>
+      <div class="sg-row"><code>size-control-sm / md / lg</code><div class="sg-box" style="width:var(--size-control-sm);height:var(--size-control-sm)"></div><div class="sg-box" style="width:var(--size-control-md);height:var(--size-control-md)"></div><div class="sg-box" style="width:var(--size-control-lg);height:var(--size-control-lg)"></div></div>
+      <div class="sg-row"><code>size-tap</code><div class="sg-box" style="width:var(--size-tap);height:var(--size-tap)"></div></div>
+      <div class="sg-row"><code>size-icon</code><div class="sg-box" style="width:var(--size-icon);height:var(--size-icon)"></div></div>
+      <div class="sg-row"><code>size-check</code><div class="sg-box" style="width:var(--size-check);height:var(--size-check)"></div></div>
+      <div class="sg-row"><code>size-switch-w / h / thumb</code><div class="sg-box" style="width:var(--size-switch-w);height:var(--size-switch-h)"></div><div class="sg-box" style="width:var(--size-switch-thumb);height:var(--size-switch-thumb)"></div></div>
+      <div class="sg-row"><code>size-avatar</code><div class="sg-box" style="width:var(--size-avatar);height:var(--size-avatar)"></div></div>
+      <div class="sg-row"><code>size-spinner</code><div class="sg-box" style="width:var(--size-spinner);height:var(--size-spinner)"></div></div>
+      <div class="sg-row"><code>size-menu-width</code><div class="sg-bar" style="width:min(var(--size-menu-width),100%)"></div></div>
+      <div class="sg-row"><code>size-nav-width</code><div class="sg-bar" style="width:min(var(--size-nav-width),100%)"></div></div>
+      <div class="sg-row"><code>size-toast-width</code><div class="sg-bar" style="width:min(var(--size-toast-width),100%)"></div></div>
+      <div class="sg-row"><code>size-drawer-width</code><div class="sg-bar" style="width:min(var(--size-drawer-width),100%)"></div></div>
+      <div class="sg-row"><code>size-modal-width</code><div class="sg-bar" style="width:min(var(--size-modal-width),100%)"></div></div>
+      <div class="sg-row"><code>size-grid-min</code><div class="sg-bar" style="width:min(var(--size-grid-min),100%)"></div></div>
+      <div class="sg-row"><code>size-content-max</code><div class="sg-bar" style="width:100%;max-width:var(--size-content-max)"></div></div>
+      <div class="sg-row"><code>size-frame-height</code><span class="text-muted">Height of the overlay sample frames below.</span></div>
+      <div class="sg-row"><code>breakpoint-md</code><span class="text-muted">Sidebar appears at this width.</span></div>
+    </div>
+  </section>
+
+  <section id="effects">
+    <h2>Shadow, opacity, layer and motion tokens</h2>
+    <div class="cluster">
+      <div class="sample" style="box-shadow:var(--shadow-sm)">shadow-sm</div>
+      <div class="sample" style="box-shadow:var(--shadow-md)">shadow-md</div>
+      <div class="sample" style="box-shadow:var(--shadow-lg)">shadow-lg</div>
+      <div class="sample" style="opacity:var(--opacity-disabled)">opacity-disabled</div>
+      <div class="sample" style="background:var(--color-fg);color:var(--color-bg);opacity:var(--opacity-backdrop)">opacity-backdrop</div>
+    </div>
+    <p class="text-sm text-muted"><code>z-dropdown</code> and <code>z-overlay</code> order the layers; <code>duration-fast</code> times hover transitions; <code>duration-slow</code> times the spinner and skeleton cycle (see Feedback).</p>
+  </section>
+
+  <section id="aliases">
+    <h2>Component alias tokens</h2>
+    <p class="text-sm text-muted">button-primary-*, button-secondary-*, button-ghost-*, button-danger-* (background, color, border, hover-background) and card-default-* (background, color, border, radius, padding, shadow) each alias a base token; the buttons and card below use them.</p>
+    <div class="cluster">
+      <button class="btn btn-primary" type="button">button.primary</button>
+      <button class="btn btn-secondary" type="button">button.secondary</button>
+      <button class="btn btn-ghost" type="button">button.ghost</button>
+      <button class="btn btn-danger" type="button">button.danger</button>
+      <div class="card">card.default</div>
+    </div>
+  </section>
+
+  <section id="buttons">
+    <h2>Buttons</h2>
+    <h3>Variants</h3>
+    <div class="cluster">
+      <button class="btn btn-primary" type="button">Primary</button>
+      <button class="btn btn-secondary" type="button">Secondary</button>
+      <button class="btn btn-ghost" type="button">Ghost</button>
+      <button class="btn btn-danger" type="button">Danger</button>
+    </div>
+    <h3>Disabled</h3>
+    <div class="cluster">
+      <button class="btn btn-primary" type="button" disabled>Primary</button>
+      <button class="btn btn-secondary" type="button" disabled>Secondary</button>
+      <button class="btn btn-ghost" type="button" disabled>Ghost</button>
+      <button class="btn btn-danger" type="button" disabled>Danger</button>
+    </div>
+    <h3>Sizes and icon-only (Tab to a button to see its focus ring)</h3>
+    <div class="cluster">
+      <button class="btn btn-primary btn-sm" type="button">Small</button>
+      <button class="btn btn-primary" type="button">Default</button>
+      <button class="btn btn-primary btn-lg" type="button">Large</button>
+      <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Add">+</button>
+      <button class="btn btn-secondary btn-icon" type="button" aria-label="Add">+</button>
+      <button class="btn btn-secondary btn-icon btn-lg" type="button" aria-label="Add">+</button>
+    </div>
+  </section>
+
+  <section id="forms">
+    <h2>Form controls</h2>
+    <div class="grid">
+      <div class="field"><label for="f1">Name</label><input id="f1" class="input" placeholder="Project name"><span class="field-hint">Shown in lists and reports.</span></div>
+      <div class="field"><label for="f2">Name (invalid)</label><input id="f2" class="input is-invalid" value="" aria-invalid="true"><span class="field-error">Name is required.</span></div>
+      <div class="field"><label for="f3">Name (disabled)</label><input id="f3" class="input" value="Locked" disabled></div>
+      <div class="field"><label for="f4">Notes</label><textarea id="f4" class="textarea" placeholder="Add notes"></textarea></div>
+      <div class="field"><label for="f5">Notes (invalid)</label><textarea id="f5" class="textarea is-invalid" aria-invalid="true"></textarea><span class="field-error">Notes are too short.</span></div>
+      <div class="field"><label for="f6">Status</label><select id="f6" class="select"><option>Active</option><option>Paused</option></select></div>
+      <div class="field"><label for="f7">Status (invalid)</label><select id="f7" class="select is-invalid" aria-invalid="true"><option>Choose</option></select><span class="field-error">Choose a status.</span></div>
+      <div class="field"><label for="f8">Status (disabled)</label><select id="f8" class="select" disabled><option>Active</option></select></div>
+    </div>
+    <div class="grid">
+      <div class="stack stack-sm">
+        <h3>Checkbox</h3>
+        <label class="check-row"><input type="checkbox" class="checkbox"> Unchecked</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" checked> Checked</label>
+        <label class="check-row"><input type="checkbox" class="checkbox is-invalid"> Invalid</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" disabled> Disabled</label>
+        <label class="check-row"><input type="checkbox" class="checkbox" checked disabled> Checked, disabled</label>
+      </div>
+      <div class="stack stack-sm">
+        <h3>Radio</h3>
+        <label class="check-row"><input type="radio" name="r" class="radio"> Unselected</label>
+        <label class="check-row"><input type="radio" name="r" class="radio" checked> Selected</label>
+        <label class="check-row"><input type="radio" name="r2" class="radio is-invalid"> Invalid</label>
+        <label class="check-row"><input type="radio" name="r3" class="radio" disabled> Disabled</label>
+        <label class="check-row"><input type="radio" name="r4" class="radio" checked disabled> Selected, disabled</label>
+      </div>
+      <div class="stack stack-sm">
+        <h3>Switch</h3>
+        <label class="check-row"><input type="checkbox" role="switch" class="switch"> Off</label>
+        <label class="check-row"><input type="checkbox" role="switch" class="switch" checked> On</label>
+        <label class="check-row"><input type="checkbox" role="switch" class="switch" disabled> Disabled</label>
+        <label class="check-row"><input type="checkbox" role="switch" class="switch" checked disabled> On, disabled</label>
+      </div>
+    </div>
+  </section>
+
+  <section id="menus">
+    <h2>Dropdown and menu</h2>
+    <h3>Dropdown: closed, then open with a checked item</h3>
+    <div class="cluster">
+      <div class="dropdown">
+        <button class="btn btn-secondary" type="button" data-menu aria-haspopup="menu" aria-expanded="false">Sort by</button>
+        <div class="dropdown-menu" role="menu" hidden>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="true" type="button">Name</button>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="false" type="button">Updated</button>
+        </div>
+      </div>
+    </div>
+    <div class="sample pad-top" style="min-height:calc(var(--size-control-lg) * 4)">
+      <div class="dropdown">
+        <button class="btn btn-secondary" type="button" aria-haspopup="menu" aria-expanded="true">Sort by (open)</button>
+        <div class="dropdown-menu is-open" role="menu">
+          <button class="dropdown-item" role="menuitemradio" aria-checked="true" type="button">Name</button>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="false" type="button">Updated</button>
+          <button class="dropdown-item" role="menuitemradio" aria-checked="false" type="button" disabled>Owner (disabled)</button>
+        </div>
+      </div>
+    </div>
+    <h3>Menu</h3>
+    <ul class="menu" role="menu">
+      <li><a class="dropdown-item" role="menuitem" href="#">Rename</a></li>
+      <li><a class="dropdown-item" role="menuitem" href="#">Duplicate</a></li>
+      <li><button class="dropdown-item" role="menuitem" type="button" disabled>Archive (disabled)</button></li>
+    </ul>
+  </section>
+
+  <section id="tabs">
+    <h2>Tabs, accordion, disclosure</h2>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" aria-selected="true" type="button">Overview</button>
+      <button class="tab" role="tab" aria-selected="false" type="button">Activity</button>
+      <button class="tab" role="tab" aria-selected="false" type="button" disabled>Disabled</button>
+    </div>
+    <div class="accordion">
+      <details class="disclosure" open><summary>Open section</summary><p>Content shown when the section is open.</p></details>
+      <details class="disclosure"><summary>Closed section</summary><p>Content shown when the section is open.</p></details>
+    </div>
+    <h3>Single disclosure</h3>
+    <details class="disclosure sample"><summary>More options</summary><p>Extra settings live here.</p></details>
+  </section>
+
+  <section id="surfaces">
+    <h2>Card, badge, chip, avatar, divider, table</h2>
+    <div class="grid">
+      <div class="card stack stack-sm"><span class="card-title">Card title</span><p class="text-muted">Summary of one thing, with its own actions.</p><div class="cluster"><button class="btn btn-primary btn-sm" type="button">Open</button></div></div>
+      <div class="card stack stack-sm"><span class="text-sm text-muted">Open projects</span><span style="font-size:var(--font-size-xl);font-weight:var(--font-weight-bold)">24</span></div>
+    </div>
+    <h3>Badges</h3>
+    <div class="cluster"><span class="badge">Neutral</span><span class="badge badge-success">Success</span><span class="badge badge-warning">Warning</span><span class="badge badge-danger">Danger</span></div>
+    <h3>Chips (default, selected)</h3>
+    <div class="cluster"><button class="chip" type="button">Mine</button><button class="chip" type="button" aria-pressed="true">Active</button><button class="chip is-selected" type="button">Archived</button></div>
+    <h3>Avatars</h3>
+    <div class="cluster"><span class="avatar">AB</span><span class="avatar">CD</span></div>
+    <h3>Divider</h3>
+    <hr class="divider">
+    <h3>Table</h3>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Project</th><th>Owner</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>Website refresh</td><td>Alex</td><td><span class="badge badge-success">On track</span></td></tr>
+          <tr><td>Billing migration</td><td>Sam</td><td><span class="badge badge-warning">At risk</span></td></tr>
+          <tr><td>Mobile app</td><td>Jo</td><td><span class="badge badge-danger">Blocked</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="overlays">
+    <h2>Overlays</h2>
+    <p class="text-sm text-muted">Each sample is open, inside its own frame. In a real screen they are fixed to the viewport and start with <code>hidden</code>.</p>
+    <h3>Modal and backdrop</h3>
+    <div class="frame frame-tall">
+      <div class="backdrop is-open"></div>
+      <div class="modal is-open" role="dialog" aria-label="Delete project">
+        <h2>Delete project?</h2>
+        <p>This removes the project and its reports. You can't undo this.</p>
+        <div class="cluster"><button class="btn btn-danger" type="button">Delete project</button><button class="btn btn-secondary" type="button">Cancel</button></div>
+      </div>
+    </div>
+    <h3>Drawer</h3>
+    <div class="frame">
+      <div class="drawer is-open" role="dialog" aria-label="New project">
+        <h2>New project</h2>
+        <div class="field"><label for="d1">Name</label><input id="d1" class="input"></div>
+        <div class="cluster"><button class="btn btn-primary" type="button">Create project</button><button class="btn btn-ghost" type="button">Cancel</button></div>
+      </div>
+    </div>
+    <h3>Toast</h3>
+    <div class="frame">
+      <div class="toast is-open" role="status">Project saved.</div>
+    </div>
+    <h3>Tooltip</h3>
+    <div class="sample pad-top">
+      <span style="position:relative;display:inline-block">
+        <button class="btn btn-secondary" type="button">Hover target</button>
+        <span class="tooltip is-open" role="tooltip">Helpful hint</span>
+      </span>
+    </div>
+  </section>
+
+  <section id="feedback">
+    <h2>Feedback</h2>
+    <div class="alert alert-info"><span><strong>Info.</strong> Reports refresh every hour.</span></div>
+    <div class="alert alert-success"><span><strong>Success.</strong> Your changes were saved.</span></div>
+    <div class="alert alert-warning"><span><strong>Warning.</strong> This project has no owner.</span></div>
+    <div class="alert alert-danger"><span><strong>Error.</strong> We couldn't save your changes. Try again.</span></div>
+    <h3>Empty state</h3>
+    <div class="empty-state"><h3>No reports yet</h3><p>Create your first report to see it here.</p><button class="btn btn-primary" type="button">Create report</button></div>
+    <h3>Skeleton and spinner</h3>
+    <div class="stack stack-sm"><span class="skeleton" style="width:60%"></span><span class="skeleton" style="width:90%"></span><span class="skeleton" style="width:40%"></span></div>
+    <div class="cluster"><span class="spinner" role="status" aria-label="Loading"></span><span class="text-muted">Loading</span></div>
+  </section>
+
+  <section id="layout">
+    <h2>Layout helpers</h2>
+    <h3>.stack (and .stack-sm, .stack-lg)</h3>
+    <div class="stack sample"><div class="sg-box sample">One</div><div class="sg-box sample">Two</div></div>
+    <h3>.cluster</h3>
+    <div class="cluster sample"><span class="badge">A</span><span class="badge">B</span><span class="badge">C</span></div>
+    <h3>.grid</h3>
+    <div class="grid"><div class="sg-box sample">1</div><div class="sg-box sample">2</div><div class="sg-box sample">3</div></div>
+    <h3>Text helpers: .text-muted, .text-sm, .text-lg, .text-bold</h3>
+    <p><span class="text-muted">Muted </span><span class="text-sm">small </span><span class="text-lg">large </span><span class="text-bold">bold</span></p>
+  </section>
+
+  <section id="guidelines" class="rendered-guidelines">
+    <h2>UI guidelines</h2>
+    <p class="text-muted">The product is a work-management web app: people scan lists of records, open one, edit it and move on. These rules follow from that.</p>
+
+    <h3>Navigation and information architecture</h3>
+    <ul>
+      <li><strong>Header on top, sidebar on the left, no bottom bar.</strong> The sidebar holds the stable destinations; the header holds identity and account, so the two never compete.</li>
+      <li><strong>Sidebar sections, in this order:</strong> Dashboard (<code>dashboard</code>), Projects (<code>projects</code>), Reports (<code>reports</code>), Settings (<code>settings</code>). Ordered by how often people use them, with configuration last.</li>
+      <li><strong>Account lives in the header</strong> (<code>account</code>), top right, because it is personal rather than part of the workspace.</li>
+      <li><strong>Below 768px the sidebar collapses behind a menu button in the header</strong>, so content gets the full phone width.</li>
+      <li><strong>Detail screens are reached from a list, never from the sidebar</strong>, and keep their parent section as the current item so people never lose their place.</li>
+    </ul>
+
+    <h3>Layout and density</h3>
+    <ul>
+      <li><strong>Compact, data-first density:</strong> <code>font-size-sm</code> for table cells and metadata, <code>space-3</code> between blocks. People scan many rows, and dense layouts show more of them.</li>
+      <li><strong>Page = title (<code>h1</code>) + one <code>.cluster</code> of page actions + content in <code>.stack</code>.</strong> A predictable top edge makes every screen feel familiar.</li>
+      <li><strong>One primary action per screen region.</strong> Everything else is <code>.btn-secondary</code> or <code>.btn-ghost</code>, so the main action is obvious.</li>
+      <li><strong>Content never exceeds <code>size-content-max</code></strong>, because very long lines of tables and text are hard to follow.</li>
+      <li><strong>Design phone-first, then widen at 768px</strong>; multi-column <code>.grid</code> content stacks to one column on a phone.</li>
+    </ul>
+
+    <h3>Component usage</h3>
+    <ul>
+      <li><strong>Table (<code>.table</code> in <code>.table-wrap</code>) for records compared across several fields</strong>; it scans faster than cards. On a phone <code>.table-wrap</code> scrolls sideways instead of breaking the page.</li>
+      <li><strong>Card (<code>.card</code>) for a summary of one thing or a dashboard metric</strong>, laid out in a <code>.grid</code>. Don't nest cards, since nesting adds borders without meaning.</li>
+      <li><strong>List (<code>.menu</code> items or <code>.stack</code> rows) for short, single-field collections</strong> such as recent activity.</li>
+      <li><strong>Filters are <code>.chip</code>s and <code>.select</code>s above the table;</strong> they act on the data in place, without a page change.</li>
+      <li><strong>Create and edit in a <code>.drawer</code>;</strong> it keeps the list visible behind it. Use <code>.modal</code> only for confirming a destructive action, because modals block everything.</li>
+      <li><strong>Destructive actions use <code>.btn-danger</code> and always ask for confirmation,</strong> so one click can't remove data.</li>
+      <li><strong>Status is a <code>.badge</code> (neutral, success, warning, danger);</strong> colour is paired with a text label.</li>
+      <li><strong>Feedback:</strong> <code>.toast</code> for the result of a completed action, <code>.alert</code> for a state that persists on the page, <code>.empty-state</code> with one next action for empty lists, <code>.skeleton</code> while a list loads and <code>.spinner</code> only inside a button or small area.</li>
+      <li><strong>Forms:</strong> one column, each control in a <code>.field</code> with a label above, hint below, and the error replacing the hint with <code>.is-invalid</code>. Single-column forms are quicker to fill and read well on a phone.</li>
+      <li><strong>Standard controls are <code>.btn</code> (with a variant class), <code>.input</code>, <code>.select</code> and <code>.textarea</code>, always inside a <code>.field</code> for form controls.</strong> Every button and text control looks and behaves the same everywhere, and a token change reaches all of them at once. Application code that styles its own buttons or fields is drift to be reviewed and migrated screen by screen, not copied into new designs.</li>
+      <li><strong>Spacing comes from <code>.stack</code>, <code>.cluster</code> and <code>.grid</code>,</strong> never ad-hoc margins, so rhythm stays consistent.</li>
+    </ul>
+
+    <h3>Theme</h3>
+    <ul>
+      <li><strong>Light only.</strong> Work happens in office hours on documents and tables, and one theme halves the design and testing surface. Dark mode would be added by redefining the colour tokens, not by editing components.</li>
+    </ul>
+
+    <h3>Voice and tone</h3>
+    <ul>
+      <li><strong>Plain, direct and calm:</strong> "Project saved", not "Success! Your project has been saved!!". People are busy and exclamation marks add noise.</li>
+      <li><strong>Buttons are verb + noun:</strong> "Create project", "Delete report". The label tells people what will happen.</li>
+      <li><strong>Errors say what happened and how to fix it:</strong> "Name is required" rather than "Invalid input". It saves a support request.</li>
+      <li><strong>Sentence case everywhere,</strong> and "you/your" for the user. It reads as a colleague rather than a system.</li>
+      <li><strong>Empty states explain the value and offer the next step:</strong> "No reports yet. Create your first report."</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,96 @@
+/**
+ * Do not edit directly, this file was auto-generated.
+ */
+
+:root {
+  --color-fg: #111827; /** Default text */
+  --color-fg-muted: #4b5563; /** Secondary text, hints, placeholders */
+  --color-bg: #ffffff; /** Page and surface background */
+  --color-bg-subtle: #f3f4f6; /** Subtle fill: hover, skeleton, table header, sidebar */
+  --color-border: #d1d5db; /** Dividers and card borders */
+  --color-border-strong: #6b7280; /** Form control and interactive borders */
+  --color-primary: #2563eb; /** Primary action */
+  --color-primary-hover: #1d4ed8; /** Primary action hover */
+  --color-on-primary: #ffffff; /** Text on solid primary and danger fills */
+  --color-focus: #1d4ed8; /** Focus ring */
+  --color-danger: #b91c1c; /** Destructive actions and errors */
+  --color-danger-hover: #991b1b; /** Danger hover */
+  --color-danger-subtle: #fef2f2; /** Danger tint background */
+  --color-success: #15803d; /** Success */
+  --color-success-subtle: #f0fdf4; /** Success tint background */
+  --color-warning: #b45309; /** Warning */
+  --color-warning-subtle: #fffbeb; /** Warning tint background */
+  --color-info: #1d4ed8; /** Informational */
+  --color-info-subtle: #eff6ff; /** Info tint background */
+  --space-1: 4px; /** Tightest gap */
+  --space-2: 8px; /** Small gap */
+  --space-3: 16px; /** Default gap and padding */
+  --space-4: 24px; /** Section gap */
+  --space-5: 32px; /** Large gap */
+  --space-6: 48px; /** Page-level gap */
+  --radius-sm: 4px; /** Inputs inner parts, chips */
+  --radius-md: 8px; /** Buttons, inputs */
+  --radius-lg: 12px; /** Cards, modals */
+  --radius-full: 9999px; /** Pills, avatars, switches */
+  --font-size-sm: 14px; /** Small text, table cells */
+  --font-size-md: 16px; /** Body text */
+  --font-size-lg: 20px; /** Section headings */
+  --font-size-xl: 28px; /** Page titles */
+  --border-width: 1px; /** Hairline border */
+  --border-width-thick: 2px; /** Focus ring, tab indicator, spinner */
+  --border-width-check: 4px; /** Radio dot inset */
+  --size-tap: 44px; /** Minimum touch target for shell links and buttons */
+  --size-control-sm: 32px; /** Small control height */
+  --size-control-md: 40px; /** Default control height */
+  --size-control-lg: 48px; /** Large control height */
+  --size-icon: 20px; /** Icon size */
+  --size-check: 18px; /** Checkbox and radio size */
+  --size-switch-w: 40px; /** Switch track width */
+  --size-switch-h: 24px; /** Switch track height */
+  --size-switch-thumb: 18px; /** Switch thumb */
+  --size-avatar: 40px; /** Avatar */
+  --size-spinner: 24px; /** Spinner */
+  --size-drawer-width: 360px; /** Drawer width */
+  --size-modal-width: 480px; /** Modal width */
+  --size-toast-width: 320px; /** Toast width */
+  --size-menu-width: 200px; /** Dropdown menu minimum width */
+  --size-nav-width: 220px; /** Sidebar width */
+  --size-content-max: 1200px; /** Maximum content width */
+  --size-grid-min: 240px; /** Minimum grid column */
+  --size-frame-height: 360px; /** Style guide overlay sample frame height */
+  --breakpoint-md: 768px; /** Sidebar appears at this width (media queries mirror it; they cannot use var()) */
+  --font-family-base: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; /** UI font */
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /** Code font */
+  --font-weight-regular: 400; /** Body */
+  --font-weight-medium: 500; /** Labels */
+  --font-weight-bold: 600; /** Headings, buttons */
+  --line-height-tight: 1.25; /** Headings */
+  --line-height-base: 1.5; /** Body */
+  --opacity-disabled: 0.5; /** Disabled controls */
+  --opacity-backdrop: 0.5; /** Backdrop opacity */
+  --z-dropdown: 10; /** Dropdown layer */
+  --z-overlay: 100; /** Backdrop, modal, drawer and toast layer */
+  --duration-fast: [object Object]; /** Hover and state transitions */
+  --duration-slow: [object Object]; /** Spinner and skeleton cycle */
+  --shadow-sm: 0px 1px 2px 0px rgb(0% 0% 0% / 0.08); /** Cards */
+  --shadow-md: 0px 4px 12px 0px rgb(0% 0% 0% / 0.12); /** Dropdowns and toasts */
+  --shadow-lg: 0px 12px 32px 0px rgb(0% 0% 0% / 0.2); /** Modals and drawers */
+  --button-primary-background: var(--color-primary); /** Primary button fill */
+  --button-primary-color: var(--color-on-primary); /** Primary button text */
+  --button-primary-hover-background: var(--color-primary-hover); /** Primary button hover fill */
+  --button-secondary-background: var(--color-bg); /** Secondary button fill */
+  --button-secondary-color: var(--color-fg); /** Secondary button text */
+  --button-secondary-border: var(--color-border-strong); /** Secondary button border */
+  --button-secondary-hover-background: var(--color-bg-subtle); /** Secondary button hover fill */
+  --button-ghost-color: var(--color-primary); /** Ghost button text */
+  --button-ghost-hover-background: var(--color-bg-subtle); /** Ghost button hover fill */
+  --button-danger-background: var(--color-danger); /** Danger button fill */
+  --button-danger-color: var(--color-on-primary); /** Danger button text */
+  --button-danger-hover-background: var(--color-danger-hover); /** Danger button hover fill */
+  --card-default-background: var(--color-bg); /** Card fill */
+  --card-default-color: var(--color-fg); /** Card text */
+  --card-default-border: var(--color-border); /** Card border */
+  --card-default-radius: var(--radius-lg); /** Card corner radius */
+  --card-default-padding: var(--space-3); /** Card padding */
+  --card-default-shadow: var(--shadow-sm); /** Card elevation */
+}
