@@ -1,4 +1,10 @@
 {
   "name": "MobileApp",
-  "displayName": "Mobile App"
+  "displayName": "Mobile App",
+  "auth0": {
+    "domain": "",
+    "clientId": "",
+    "audience": "",
+    "apiUrl": "http://localhost:3000"
+  }
 }

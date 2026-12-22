@@ -1,0 +1,85 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+security:
+  - auth0: []
+paths:
+  /health:
+    get:
+      summary: Liveness probe (public)
+      security: []
+      responses:
+        '200':
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+  /me/mfa:
+    get:
+      summary: Whether the signed-in patient has two-step sign-in on
+      responses:
+        '200':
+          description: Current status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaStatus' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /me/mfa/enrolment:
+    post:
+      summary: Start authenticator-app enrolment (patients only)
+      responses:
+        '200':
+          description: Data for the QR code
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TotpEnrolment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Staff accounts do not manage their own second factor }
+  /me/mfa/confirm:
+    post:
+      summary: Confirm the authenticator code and turn two-step sign-in on (patients only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200':
+          description: Two-step sign-in is on
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MfaStatus' }
+        '400': { description: The code is not six digits or is wrong }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: Staff accounts do not manage their own second factor }
+components:
+  securitySchemes:
+    auth0:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    Unauthorized:
+      description: No valid Auth0 sign-in
+  schemas:
+    MfaStatus:
+      type: object
+      required: [enabled]
+      properties:
+        enabled: { type: boolean }
+    TotpEnrolment:
+      type: object
+      required: [otpauthUri, secret]
+      properties:
+        otpauthUri: { type: string }
+        secret: { type: string }
