@@ -68,6 +68,19 @@ describe('PgClinicalBackgroundRepository', () => {
     expect(client.release).toHaveBeenCalled();
   });
 
+  it('a failing ROLLBACK keeps the original error and destroys the connection', async () => {
+    const { repo, client } = build([{ version: 1 }]);
+    const original = new Error('insert failed');
+    const brokenConnection = new Error('connection lost');
+    client.query.mockImplementation(async (sql: string) => {
+      if (/INSERT INTO clinical_background_entries/.test(sql)) throw original;
+      if (sql === 'ROLLBACK') throw brokenConnection;
+      return { rows: [{ version: 1 }] };
+    });
+    await expect(repo.addEntry(patientId, 'history', input, 0, actor)).rejects.toBe(original);
+    expect(client.release).toHaveBeenCalledWith(brokenConnection);
+  });
+
   it('delete is a soft delete', async () => {
     const { repo, client } = build([{ version: 5 }]);
     client.query.mockImplementation(async (sql: string) => {

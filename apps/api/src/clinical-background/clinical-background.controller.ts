@@ -25,7 +25,7 @@ export class ClinicalBackgroundController {
   updateEntry(
     @CurrentUser() user: AuthUser,
     @Param('patientId', ParseUUIDPipe) patientId: string,
-    @Param('entryId') entryId: string,
+    @Param('entryId', ParseUUIDPipe) entryId: string,
     @Body() dto: EntryDto,
   ) {
     return this.service.updateEntry(user, patientId, entryId, dto);
@@ -41,7 +41,7 @@ export class ClinicalBackgroundController {
   async deleteEntry(
     @CurrentUser() user: AuthUser,
     @Param('patientId', ParseUUIDPipe) patientId: string,
-    @Param('entryId') entryId: string,
+    @Param('entryId', ParseUUIDPipe) entryId: string,
   ): Promise<void> {
     await this.service.deleteEntry(user, patientId, entryId);
   }

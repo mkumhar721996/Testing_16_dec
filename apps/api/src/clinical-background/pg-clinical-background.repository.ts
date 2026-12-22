@@ -141,20 +141,26 @@ export class PgClinicalBackgroundRepository implements ClinicalBackgroundReposit
   /** Runs `work` in one transaction; a null result or an error rolls it back. */
   private async inTransaction<T>(work: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
+    let broken: Error | undefined;
     try {
       await client.query('BEGIN');
       const result = await work(client);
       await client.query(result === null || result === false ? 'ROLLBACK' : 'COMMIT');
       return result;
     } catch (error) {
-      await client.query('ROLLBACK');
+      try {
+        await client.query('ROLLBACK');
+      } catch (rollbackError) {
+        // A failed ROLLBACK must not mask the original error; destroy the connection instead of reusing it.
+        broken = rollbackError instanceof Error ? rollbackError : new Error(String(rollbackError));
+      }
       if (error instanceof StaleRecordError) {
         const current = await this.getVersion(error.patientId);
         throw new StaleRecordError(current.lastUpdatedByName, current.lastUpdatedAt, error.patientId);
       }
       throw error;
     } finally {
-      client.release();
+      client.release(broken);
     }
   }
 
