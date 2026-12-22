@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { HealthRecord } from './api';
+import { configureApi, type HealthRecord } from './api';
 import { RecordPage } from './RecordPage';
 
 const base: HealthRecord = {
@@ -51,7 +51,10 @@ beforeEach(() => {
     }),
   );
 });
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  configureApi({ getAccessToken: () => null });
+});
 
 describe('RecordPage', () => {
   it('shows every section in one view with the footer line (AC3, AC11)', async () => {
@@ -179,12 +182,38 @@ describe('RecordPage', () => {
   });
 
   it('sends the bearer token from the injected provider', async () => {
-    const { configureApi } = await import('./api');
     configureApi({ getAccessToken: () => 'fake-token' });
     replies = [{ status: 200, body: base }];
     render(<RecordPage patientId="p1" />);
     await screen.findByRole('heading', { name: 'Marta Okafor' });
     expect((calls[0].init?.headers as Record<string, string>).Authorization).toBe('Bearer fake-token');
-    configureApi({ getAccessToken: () => null });
+  });
+
+  it('keeps the drawer open with an error when a save fails, and sends nothing when unchanged', async () => {
+    replies = [
+      { status: 200, body: base },
+      { status: 500, body: {} },
+    ];
+    const user = userEvent.setup();
+    render(<RecordPage patientId="p1" />);
+    await user.click(await screen.findByRole('button', { name: 'Edit record' }));
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(calls).toHaveLength(1);
+    await user.click(await screen.findByRole('button', { name: 'Edit record' }));
+    await user.type(screen.getByLabelText('Phone'), '1');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText(/weren't saved/)).toBeInTheDocument();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('rejects an allergy line that does not follow the format', async () => {
+    replies = [{ status: 200, body: base }];
+    const user = userEvent.setup();
+    render(<RecordPage patientId="p1" />);
+    await user.click(await screen.findByRole('button', { name: 'Edit record' }));
+    await user.type(screen.getByLabelText('Allergies (clinicians only)'), '\nPollen');
+    await user.click(screen.getByRole('button', { name: 'Save changes' }));
+    expect(await screen.findByText(/Check: Pollen/)).toBeInTheDocument();
+    expect(calls).toHaveLength(1);
   });
 });

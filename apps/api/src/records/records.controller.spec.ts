@@ -116,7 +116,8 @@ describe('RecordsController (supertest)', () => {
       expect(own.body.reviewFlag).toBeUndefined();
       const plain = await request(app.getHttpServer())
         .get(`/patients/${first}/record`)
-        .set('x-test-principal', 'clinician');
+        .set('x-test-principal', 'clinician')
+        .expect(200);
       expect(plain.body.reviewFlag).toBeUndefined();
     });
   });
@@ -160,6 +161,44 @@ describe('RecordsController (supertest)', () => {
         .expect(409);
       expect(res.body.code).toBe('RECORD_VERSION_CONFLICT');
       expect(res.body.message).toContain('Reload the record');
+    });
+
+    it('returns 404 when saving an unknown patient the user may view', async () => {
+      app = await build();
+      await request(app.getHttpServer())
+        .patch('/patients/missing/record')
+        .set('x-test-principal', 'clinician')
+        .send({ version: 1, changes: { phone: 'a' } })
+        .expect(404);
+    });
+
+    it('returns 403 with no content for an unpermitted save', async () => {
+      app = await build();
+      const id = await createPatient();
+      const res = await request(app.getHttpServer())
+        .patch(`/patients/${id}/record`)
+        .set('x-test-principal', 'nobody')
+        .send({ version: 1, changes: { phone: 'a' } })
+        .expect(403);
+      expect(JSON.stringify(res.body)).not.toContain('Okafor');
+    });
+
+    it('saves conditions and history as a clinician', async () => {
+      app = await build();
+      const id = await createPatient();
+      const res = await request(app.getHttpServer())
+        .patch(`/patients/${id}/record`)
+        .set('x-test-principal', 'clinician')
+        .send({
+          version: 1,
+          changes: {
+            conditions: [{ name: 'Asthma', since: '1996', status: 'resolved' }],
+            history: [{ title: 'Appendectomy', when: '2008' }],
+          },
+        })
+        .expect(200);
+      expect(res.body.sections.conditions[0].name).toBe('Asthma');
+      expect(res.body.sections.history[0].title).toBe('Appendectomy');
     });
 
     it('rejects malformed bodies with 400', async () => {
