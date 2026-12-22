@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Common API - health record documents
+  version: 1.0.0
+paths:
+  /patients/{patientId}/documents:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string } }
+    get:
+      summary: List the documents on a record (added less than 3 years ago, not removed)
+      responses:
+        '200':
+          description: Documents and what the caller may do
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [access, documents]
+                properties:
+                  access: { $ref: '#/components/schemas/Access' }
+                  documents:
+                    type: array
+                    items: { $ref: '#/components/schemas/Document' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+    post:
+      summary: Attach a PDF, JPG or PNG of up to 10 MB (clinician or the patient)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file, kind]
+              properties:
+                file: { type: string, format: binary }
+                kind: { type: string, enum: [Scan, Lab report, Image] }
+      responses:
+        '201':
+          description: Attached
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Document' }
+        '400': { $ref: '#/components/responses/Error' }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '413': { $ref: '#/components/responses/Error' }
+        '415': { $ref: '#/components/responses/Error' }
+  /patients/{patientId}/documents/{id}/content:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: The document content, for anyone allowed to see the record
+      responses:
+        '200':
+          description: The file bytes
+          content:
+            application/pdf: { schema: { type: string, format: binary } }
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+  /patients/{patientId}/documents/{id}:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string } }
+      - { name: id, in: path, required: true, schema: { type: string } }
+    delete:
+      summary: Remove a document (clinicians only)
+      responses:
+        '204': { description: Removed }
+        '401': { $ref: '#/components/responses/Error' }
+        '403': { $ref: '#/components/responses/Error' }
+        '404': { $ref: '#/components/responses/Error' }
+components:
+  responses:
+    Error:
+      description: Error with a message the UI can show
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              statusCode: { type: integer }
+              message: { type: string }
+  schemas:
+    Access:
+      type: object
+      required: [role, canUpload, canRemove]
+      properties:
+        role: { type: string, enum: [clinician, patient, viewer, none] }
+        canUpload: { type: boolean }
+        canRemove: { type: boolean }
+    Document:
+      type: object
+      required: [id, name, kind, ext, sizeBytes, uploadedBy, uploadedByRole, addedAt, deletedOn]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [Scan, Lab report, Image] }
+        ext: { type: string, enum: [PDF, JPG, PNG] }
+        sizeBytes: { type: integer }
+        uploadedBy: { type: string }
+        uploadedByRole: { type: string }
+        addedAt: { type: string, format: date-time }
+        deletedOn: { type: string, format: date }
