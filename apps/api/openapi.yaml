@@ -1,0 +1,150 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+servers:
+  - url: http://localhost:3000
+security:
+  - auth0Bearer: []
+paths:
+  /health:
+    get:
+      summary: Liveness check (public)
+      security: []
+      responses:
+        '200':
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+  /patients/me:
+    get:
+      summary: The signed-in patient's own demographics and contact details (role patient)
+      responses:
+        '200': { $ref: '#/components/responses/Patient' }
+        '401': { description: No valid Auth0 sign-in }
+        '403': { description: Not a patient }
+        '404': { description: No patient record is linked to this sign-in }
+    patch:
+      summary: Edit the signed-in patient's own details (role patient)
+      requestBody: { $ref: '#/components/requestBodies/PatientEdit' }
+      responses:
+        '200': { $ref: '#/components/responses/Patient' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { description: Refused }
+        '409': { $ref: '#/components/responses/RecordChanged' }
+  /patients:
+    post:
+      summary: Create a patient record by hand (clinician or admin); flags a possible duplicate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PatientDetails' }
+      responses:
+        '201': { $ref: '#/components/responses/Patient' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { description: Refused }
+  /patients/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Open a patient record (any clinician; a patient only their own)
+      responses:
+        '200': { $ref: '#/components/responses/Patient' }
+        '403': { description: Refused }
+        '404': { description: Not found }
+    patch:
+      summary: Edit a patient record (any clinician; a patient only their own)
+      requestBody: { $ref: '#/components/requestBodies/PatientEdit' }
+      responses:
+        '200': { $ref: '#/components/responses/Patient' }
+        '400': { $ref: '#/components/responses/ValidationFailed' }
+        '403': { description: Refused }
+        '409': { $ref: '#/components/responses/RecordChanged' }
+    delete:
+      summary: Delete patient data (admin only; not implemented yet)
+      responses:
+        '403': { description: Refused for every role except admin }
+        '501': { description: Not implemented yet }
+  /patients/{id}/export:
+    post:
+      summary: Export patient data (admin only; not implemented yet)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '403': { description: Refused for every role except admin }
+        '501': { description: Not implemented yet }
+components:
+  securitySchemes:
+    auth0Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    PatientDetails:
+      type: object
+      required: [firstName, lastName, dateOfBirth]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        dateOfBirth: { type: string, format: date }
+        sex: { type: string, enum: ['', Female, Male, Non-binary, Prefer not to say] }
+        language: { type: string }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+        emergencyContact: { type: string }
+    Patient:
+      allOf:
+        - $ref: '#/components/schemas/PatientDetails'
+        - type: object
+          properties:
+            id: { type: string, format: uuid }
+            reviewFlag: { type: boolean }
+            version: { type: integer }
+            updatedAt: { type: string, format: date-time }
+            updatedByName: { type: string, nullable: true }
+            createdAt: { type: string, format: date-time }
+  requestBodies:
+    PatientEdit:
+      required: true
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                required: [version]
+                properties:
+                  version: { type: integer, minimum: 1 }
+              - $ref: '#/components/schemas/PatientDetails'
+  responses:
+    Patient:
+      description: The patient
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Patient' }
+    ValidationFailed:
+      description: One message per invalid field
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              errors:
+                type: object
+                additionalProperties: { type: string }
+    RecordChanged:
+      description: The record was saved by someone else after it was loaded; reload before saving
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, enum: [RECORD_CHANGED] }
+              current: { $ref: '#/components/schemas/Patient' }
+              changedBy: { type: string, nullable: true }
+              changedAt: { type: string, format: date-time }
