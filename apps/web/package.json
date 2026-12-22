@@ -17,6 +17,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@testing-library/user-event": "14.6.15",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

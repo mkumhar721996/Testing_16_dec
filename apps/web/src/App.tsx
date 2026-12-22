@@ -1,7 +1,13 @@
+import { AppShell } from './AppShell';
+import { RecordPage } from './record/RecordPage';
+
+const RECORD_ROUTE = /^\/patients\/([^/]+)\/record\/?$/;
+
 export function App() {
+  const match = RECORD_ROUTE.exec(window.location.pathname);
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
-    </main>
+    <AppShell>
+      {match ? <RecordPage patientId={decodeURIComponent(match[1])} /> : <p className="text-muted">Page not found.</p>}
+    </AppShell>
   );
 }
