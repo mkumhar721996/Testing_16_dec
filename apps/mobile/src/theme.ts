@@ -1,0 +1,28 @@
+// Values copied by token name from design-system/tokens.json (React Native has no CSS variables).
+export const theme = {
+  space: { 1: 4, 2: 8, 3: 16, 4: 24 },
+  fontSize: { sm: 14, md: 16, lg: 20 },
+  fontWeight: { medium: '500', bold: '600' } as const,
+  radius: { md: 8, full: 9999 },
+  borderWidth: 1,
+  sizeTap: 44,
+  sizeControlLg: 48,
+  color: {
+    fg: '#111827',
+    fgMuted: '#4b5563',
+    bg: '#ffffff',
+    bgSubtle: '#f3f4f6',
+    border: '#d1d5db',
+    borderStrong: '#6b7280',
+    primary: '#2563eb',
+    onPrimary: '#ffffff',
+    danger: '#b91c1c',
+    dangerSubtle: '#fef2f2',
+    success: '#15803d',
+    successSubtle: '#f0fdf4',
+    warning: '#b45309',
+    warningSubtle: '#fffbeb',
+    info: '#1d4ed8',
+    infoSubtle: '#eff6ff',
+  },
+};

@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Common API – patient health record
+  version: 1.0.0
+servers:
+  - url: /
+security:
+  - bearerAuth: []
+paths:
+  /patients:
+    post:
+      summary: Create a patient record (always saved; a match is flagged for review)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewPatient' }
+      responses:
+        '201': { description: Created, content: { application/json: { schema: { $ref: '#/components/schemas/HealthRecord' } } } }
+        '400': { description: Invalid body }
+        '401': { description: No valid sign-in }
+        '403': { description: Not permitted }
+  /patients/{id}/record:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Read the one consolidated record
+      responses:
+        '200': { description: The record, content: { application/json: { schema: { $ref: '#/components/schemas/HealthRecord' } } } }
+        '401': { description: No valid sign-in }
+        '403': { description: Not permitted; the body carries no record content }
+        '404': { description: Unknown patient }
+    patch:
+      summary: Save a change; refused with 409 when the version is stale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SaveRequest' }
+      responses:
+        '200': { description: The updated record, content: { application/json: { schema: { $ref: '#/components/schemas/HealthRecord' } } } }
+        '400': { description: Invalid body }
+        '401': { description: No valid sign-in }
+        '403': { description: Not permitted to change a named section }
+        '404': { description: Unknown patient }
+        '409':
+          description: Version is stale; reload the record
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [RECORD_VERSION_CONFLICT] }
+                  message: { type: string }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    NewPatient:
+      type: object
+      required: [firstName, lastName, dateOfBirth]
+      properties:
+        firstName: { type: string }
+        lastName: { type: string }
+        dateOfBirth: { type: string, format: date }
+        phone: { type: string }
+        email: { type: string }
+        address: { type: string }
+    Allergy:
+      type: object
+      required: [name, reaction, severity]
+      properties:
+        name: { type: string }
+        reaction: { type: string }
+        severity: { type: string, enum: [mild, moderate, severe] }
+    Condition:
+      type: object
+      required: [name, since, status]
+      properties:
+        name: { type: string }
+        since: { type: string }
+        status: { type: string, enum: [active, resolved] }
+    HistoryEntry:
+      type: object
+      required: [title, when]
+      properties:
+        title: { type: string }
+        when: { type: string }
+    SaveRequest:
+      type: object
+      required: [version, changes]
+      properties:
+        version: { type: integer, minimum: 1 }
+        changes:
+          type: object
+          minProperties: 1
+          additionalProperties: false
+          properties:
+            phone: { type: string }
+            email: { type: string }
+            address: { type: string }
+            allergies: { type: array, items: { $ref: '#/components/schemas/Allergy' } }
+            conditions: { type: array, items: { $ref: '#/components/schemas/Condition' } }
+            history: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+    HealthRecord:
+      type: object
+      required: [id, mrn, version, lastSavedAt, lastSavedBy, viewerRole, editableSections, sections]
+      properties:
+        id: { type: string }
+        mrn: { type: string }
+        version: { type: integer }
+        lastSavedAt: { type: string, format: date-time }
+        lastSavedBy: { type: string }
+        viewerRole: { type: string, enum: [patient, clinician, staff] }
+        editableSections: { type: array, items: { type: string } }
+        reviewFlag:
+          description: Clinicians and staff only, and only when flagged
+          type: object
+          properties:
+            possibleDuplicateOf: { type: string }
+        sections:
+          type: object
+          required: [profile, allergies, conditions, history, documents, care]
+          properties:
+            profile:
+              type: object
+              properties:
+                firstName: { type: string }
+                lastName: { type: string }
+                dateOfBirth: { type: string, format: date }
+                phone: { type: string }
+                email: { type: string }
+                address: { type: string }
+            allergies: { type: array, items: { $ref: '#/components/schemas/Allergy' } }
+            conditions: { type: array, items: { $ref: '#/components/schemas/Condition' } }
+            history: { type: array, items: { $ref: '#/components/schemas/HistoryEntry' } }
+            documents:
+              type: array
+              items:
+                type: object
+                properties:
+                  name: { type: string }
+                  addedOn: { type: string, format: date }
+                  addedBy: { type: string }
+            care:
+              type: array
+              items:
+                type: object
+                properties:
+                  text: { type: string }
+                  status: { type: string, enum: [current, stopped] }
