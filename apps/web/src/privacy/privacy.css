@@ -1,0 +1,20 @@
+/* Privacy screens: classes the approved prototype defined inline, built only from design-system tokens. */
+.page { max-width: var(--size-content-max); padding: var(--space-3); }
+.toolbar { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; }
+.nowrap { white-space: nowrap; }
+.sec-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: baseline; justify-content: space-between; }
+.sec-head h2 { margin: 0; }
+.opt { display: flex; gap: var(--space-2); align-items: flex-start; padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.opt-body { flex: 1; min-width: 200px; }
+.opt-body h2 { margin: 0; font-size: var(--font-size-md); }
+.opt-body p { margin: var(--space-1) 0 0; color: var(--color-fg-muted); font-size: var(--font-size-sm); }
+.file { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.file-name { overflow-wrap: anywhere; font-weight: var(--font-weight-medium); }
+.checks { margin: 0; padding-left: var(--space-3); font-size: var(--font-size-sm); }
+.panel { padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-lg); }
+.badge-info { background: var(--color-info-subtle); color: var(--color-primary); border-color: var(--color-primary); }
+
+/* Row actions are 32px tall on desktop; give phones the tap-target size. */
+@media (max-width: 767px) {
+  .queue-actions .btn { min-height: var(--size-tap); }
+}

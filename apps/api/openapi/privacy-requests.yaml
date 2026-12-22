@@ -1,0 +1,201 @@
+openapi: 3.0.3
+info:
+  title: Common API - privacy requests
+  version: 1.0.0
+security:
+  - auth0: []
+paths:
+  /privacy-requests:
+    post:
+      summary: Patient submits a copy or erasure request for their own record
+      description: Role patient. The request is always for the signed-in patient.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [type]
+              properties:
+                type: { type: string, enum: [copy, erasure] }
+                note: { type: string, maxLength: 1000 }
+      responses:
+        '201':
+          description: Request received
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Submitted' }
+        '400': { description: Invalid body }
+        '401': { description: Missing or invalid sign-in }
+        '403': { description: Not a patient }
+    get:
+      summary: Admin lists the request queue, oldest first
+      parameters:
+        - { name: type, in: query, schema: { type: string, enum: [copy, erasure] } }
+        - { name: overdue, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: The queue
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/QueueRow' }
+        '401': { description: Missing or invalid sign-in }
+        '403': { description: Not an admin }
+  /privacy-requests/mine:
+    get:
+      summary: Patient lists their own requests, including extension notices
+      responses:
+        '200':
+          description: Own requests
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Request' }
+        '401': { description: Missing or invalid sign-in }
+        '403': { description: Not a patient }
+  /privacy-requests/{id}/extend:
+    post:
+      summary: Admin extends a request once by 60 days and notifies the patient
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Extended
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Request' }
+        '403': { description: Not an admin }
+        '409':
+          description: Already extended once (code ALREADY_EXTENDED) or already fulfilled
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string }
+                  dueAt: { type: string, format: date-time }
+  /privacy-requests/{id}/fulfil:
+    post:
+      summary: Admin fulfils a copy (builds PDF and JSON) or an erasure (hides personal data, keeps the clinical record)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Fulfilled
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FulfilResult' }
+        '403': { description: Not an admin }
+        '409': { description: Already fulfilled }
+  /privacy-requests/{id}/copy.pdf:
+    get:
+      summary: Admin downloads the PDF copy of a fulfilled copy request
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: PDF
+          content:
+            application/pdf:
+              schema: { type: string, format: binary }
+        '403': { description: Not an admin }
+        '409': { description: Copy not ready }
+  /privacy-requests/{id}/copy.json:
+    get:
+      summary: Admin downloads the machine-readable copy of a fulfilled copy request
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: JSON with profile, medicalHistory, allergies, conditions and documents (base64)
+          content:
+            application/json:
+              schema: { type: object }
+        '403': { description: Not an admin }
+        '409': { description: Copy not ready }
+  /patients/{patientId}/record/export:
+    get:
+      summary: Export a patient's record (admin only, needs an open copy request)
+      parameters:
+        - { name: patientId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Record content as JSON }
+        '403': { description: Not an admin }
+        '409': { description: No open copy request }
+  /patients/{patientId}/record:
+    delete:
+      summary: Erase a patient's personal data from the record view (admin only, needs an open erasure request)
+      parameters:
+        - { name: patientId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Erased
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FulfilResult' }
+        '403': { description: Not an admin }
+        '409': { description: No open erasure request }
+components:
+  securitySchemes:
+    auth0:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Submitted:
+      type: object
+      properties:
+        reference: { type: string }
+        type: { type: string, enum: [copy, erasure] }
+        submittedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        status: { type: string, enum: [open, extended, fulfilled] }
+    Request:
+      type: object
+      properties:
+        id: { type: string }
+        reference: { type: string }
+        patientId: { type: string }
+        type: { type: string, enum: [copy, erasure] }
+        submittedAt: { type: string, format: date-time }
+        dueAt: { type: string, format: date-time }
+        status: { type: string, enum: [open, extended, fulfilled] }
+        extendedOnce: { type: boolean }
+        notices:
+          type: array
+          items:
+            type: object
+            properties:
+              sentAt: { type: string, format: date-time }
+              kind: { type: string, enum: [extended] }
+              newDueAt: { type: string, format: date-time }
+    QueueRow:
+      allOf:
+        - $ref: '#/components/schemas/Request'
+        - type: object
+          properties:
+            patientName: { type: string }
+            overdue: { type: boolean }
+    FulfilResult:
+      type: object
+      properties:
+        reference: { type: string }
+        type: { type: string, enum: [copy, erasure] }
+        patientName: { type: string }
+        counts:
+          type: object
+          properties:
+            medicalHistory: { type: integer }
+            allergies: { type: integer }
+            conditions: { type: integer }
+            documents: { type: integer }
+        files:
+          type: array
+          items:
+            type: object
+            properties:
+              kind: { type: string, enum: [pdf, json] }
+              name: { type: string }
