@@ -1,1 +1,88 @@
 @import "tailwindcss";
+@import "../../../design-system/tokens.css";
+@import "../../../design-system/prototype-utils.css";
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  font-size: var(--font-size-sm);
+}
+.kv dt {
+  color: var(--color-fg-muted);
+}
+.kv dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-open {
+  background: none;
+  border: 0;
+  padding: var(--space-1) 0;
+  min-height: var(--size-tap);
+  font: inherit;
+  font-weight: var(--font-weight-medium);
+  color: var(--color-primary);
+  text-align: left;
+  cursor: pointer;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+.doc-open:focus-visible,
+.dz:focus-within {
+  outline: var(--border-width-thick) solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.doc-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 240px;
+  background: var(--color-bg-subtle);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-fg-muted);
+  text-align: center;
+  padding: var(--space-3);
+}
+.doc-preview img,
+.doc-preview iframe {
+  max-width: 100%;
+  width: 100%;
+  border: 0;
+}
+.doc-preview iframe {
+  min-height: 360px;
+}
+
+.dz {
+  border: var(--border-width-thick) dashed var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  background: var(--color-bg-subtle);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.page {
+  max-width: var(--size-content-max);
+  margin: 0 auto;
+  padding: var(--space-3);
+}
+
+.table .btn-sm {
+  min-height: var(--size-tap);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
