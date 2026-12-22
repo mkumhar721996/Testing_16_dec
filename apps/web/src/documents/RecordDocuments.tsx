@@ -72,10 +72,8 @@ export function RecordDocuments({ patientId, patientName, now = () => new Date()
 
   useEffect(load, [load]);
 
-  const refusalRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (refusal) refusalRef.current?.focus();
-  }, [refusal]);
+  // Focus the refusal as soon as it mounts (at commit, so it is focused the moment it is visible).
+  const focusRefusal = useCallback((el: HTMLDivElement | null) => el?.focus(), []);
 
   const recordOf = patientName ? `${patientName}'s record` : 'this record';
 
@@ -167,7 +165,7 @@ export function RecordDocuments({ patientId, patientName, now = () => new Date()
             </div>
           )}
           {refusal && (
-            <div className="alert alert-danger" role="alert" tabIndex={-1} ref={refusalRef}>
+            <div className="alert alert-danger" role="alert" tabIndex={-1} ref={focusRefusal}>
               <strong>{refusal.title}</strong> {refusal.message}
             </div>
           )}
