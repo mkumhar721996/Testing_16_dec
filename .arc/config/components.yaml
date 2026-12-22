@@ -12,9 +12,18 @@ components:
       status: planned
       evidence: Common Web Application for all web and Mobile Applications
       label: HTTPS/JSON
+    serves:
+    - TESTING-16-DEC-EPIC-002
+    - TESTING-16-DEC-EPIC-003
+    - TESTING-16-DEC-EPIC-004
+    - TESTING-16-DEC-EPIC-005
+    - TESTING-16-DEC-EPIC-006
+    - TESTING-16-DEC-EPIC-007
+    - TESTING-16-DEC-EPIC-008
+    - TESTING-16-DEC-STORY-021
     rule: The Web App reaches all data and business logic only through the Common
       API.
-    adr: ADR-0001
+    adr: ADR-0009
     stack:
       choices:
         styling: Tailwind CSS
@@ -35,9 +44,18 @@ components:
       status: planned
       evidence: Common Web Application for all web and Mobile Applications
       label: HTTPS/JSON
+    serves:
+    - TESTING-16-DEC-EPIC-002
+    - TESTING-16-DEC-EPIC-003
+    - TESTING-16-DEC-EPIC-004
+    - TESTING-16-DEC-EPIC-005
+    - TESTING-16-DEC-EPIC-006
+    - TESTING-16-DEC-EPIC-007
+    - TESTING-16-DEC-EPIC-008
+    - TESTING-16-DEC-STORY-021
     rule: The Mobile App reaches all data and business logic only through the Common
       API.
-    adr: ADR-0002
+    adr: ADR-0010
     stack:
       choices:
         language: TypeScript
@@ -71,9 +89,23 @@ components:
       status: planned
       evidence: 'Accepted: Auth0 (my recommendation; cloud-neutral while hosting is
         open)'
+    serves:
+    - TESTING-16-DEC-EPIC-002
+    - TESTING-16-DEC-EPIC-003
+    - TESTING-16-DEC-EPIC-004
+    - TESTING-16-DEC-EPIC-005
+    - TESTING-16-DEC-EPIC-006
+    - TESTING-16-DEC-EPIC-007
+    - TESTING-16-DEC-EPIC-008
+    - TESTING-16-DEC-STORY-021
+    - TESTING-16-DEC-STORY-022
+    - TESTING-16-DEC-STORY-023
+    - TESTING-16-DEC-STORY-024
+    - TESTING-16-DEC-STORY-025
+    - TESTING-16-DEC-STORY-026
     rule: Shared business logic lives only in the Common API; clients contain presentation
       logic only.
-    adr: ADR-0003
+    adr: ADR-0011
     stack:
       choices:
         language: TypeScript
@@ -85,8 +117,11 @@ components:
     name: Relational Database
     repo_ref: conn-github-e2ee5e41a20848208c1721467469dd18
     kind: infrastructure
+    serves:
+    - TESTING-16-DEC-STORY-024
+    - TESTING-16-DEC-STORY-025
     rule: Only the Common API reads or writes the Relational Database.
-    adr: ADR-0004
+    adr: ADR-0012
     stack:
       choices:
         managed_service: PostgreSQL
@@ -97,16 +132,17 @@ components:
     identity:
       provider: auth0
       hosting: managed
-      protocols:
-      - oidc
-      - oauth2
-      - jwt
-      token: jwt
-      user_store: provider
+      mfa: required
+      notes: MFA required for clinicians and admins, optional for patients; authenticator
+        app only
     layer: external
+    serves:
+    - TESTING-16-DEC-EPIC-002
+    - TESTING-16-DEC-STORY-021
+    - TESTING-16-DEC-STORY-022
     rule: Users authenticate only through the managed Identity Provider; the Common
       API never stores passwords.
-    adr: ADR-0005
+    adr: ADR-0013
     stack:
       choices:
         managed_service: Auth0

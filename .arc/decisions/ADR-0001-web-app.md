@@ -2,8 +2,8 @@
 id: ADR-0001
 category: component
 title: Web App
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0009
 component_id: comp_web_app
 responsibility: Browser client of the common application, giving web users the shared
   functionality through the Common API.

@@ -2,8 +2,8 @@
 id: ADR-0005
 category: component
 title: Identity Provider
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0013
 component_id: comp_identity_provider
 responsibility: Managed identity provider that signs users in and issues tokens the
   Common API validates; runs on Auth0.
