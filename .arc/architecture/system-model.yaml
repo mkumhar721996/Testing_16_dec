@@ -1,13 +1,13 @@
 schema: 1
-revision: 1
+revision: 2
 based_on:
-  revision: null
-  ref: ''
+  revision: 1
+  ref: run:run_6e3ba52b9d93
 provenance:
   source: architecture-bootstrap
   work_item_id: TESTING-16-DEC-CHORE-002
-  run_id: run_6e3ba52b9d93
-  ref: run:run_6e3ba52b9d93
+  run_id: run_e1321bedd18f
+  ref: run:run_e1321bedd18f
 nodes:
 - id: component:common-api
   name: Common API
@@ -22,12 +22,26 @@ nodes:
     package_manager: pnpm
     testing_tool_e2e: Supertest
     testing_tool_unit: Jest
-  responsibility: Single shared backend holding the common business logic and data access used by both
-    the web and mobile clients.
-  serves: []
+  responsibility: Single shared NestJS backend holding the common business logic and data access used
+    by both the web and mobile clients; today it serves only a health route. Proxy access for a patient's
+    record (TESTING-16-DEC-STORY-026) is deferred to a later release and would be enforced here.
+  serves:
+  - TESTING-16-DEC-EPIC-002
+  - TESTING-16-DEC-EPIC-003
+  - TESTING-16-DEC-EPIC-004
+  - TESTING-16-DEC-EPIC-005
+  - TESTING-16-DEC-EPIC-006
+  - TESTING-16-DEC-EPIC-007
+  - TESTING-16-DEC-EPIC-008
+  - TESTING-16-DEC-STORY-021
+  - TESTING-16-DEC-STORY-022
+  - TESTING-16-DEC-STORY-023
+  - TESTING-16-DEC-STORY-024
+  - TESTING-16-DEC-STORY-025
+  - TESTING-16-DEC-STORY-026
   rule: Shared business logic lives only in the Common API; clients contain presentation logic only.
   adrs:
-  - ADR-0003
+  - ADR-0011
   status: existing
   external: false
 - id: component:identity-provider
@@ -39,12 +53,15 @@ nodes:
   owner: ''
   tech:
     managed_service: Auth0
-  responsibility: Managed identity provider that signs users in and issues tokens the Common API validates;
-    runs on Auth0.
-  serves: []
+  responsibility: Managed identity provider (Auth0) that handles sign-up, sign-in and MFA (authenticator
+    app only) and issues tokens the Common API validates.
+  serves:
+  - TESTING-16-DEC-EPIC-002
+  - TESTING-16-DEC-STORY-021
+  - TESTING-16-DEC-STORY-022
   rule: Users authenticate only through the managed Identity Provider; the Common API never stores passwords.
   adrs:
-  - ADR-0005
+  - ADR-0013
   status: existing
   external: false
 - id: component:mobile-app
@@ -59,12 +76,20 @@ nodes:
     language: TypeScript
     package_manager: pnpm
     testing_tool_unit: Jest
-  responsibility: Mobile client of the common application, giving mobile users the same shared functionality
-    through the Common API.
-  serves: []
+  responsibility: Mobile client of the common application (React Native), giving mobile users the same
+    shared functionality through the Common API.
+  serves:
+  - TESTING-16-DEC-EPIC-002
+  - TESTING-16-DEC-EPIC-003
+  - TESTING-16-DEC-EPIC-004
+  - TESTING-16-DEC-EPIC-005
+  - TESTING-16-DEC-EPIC-006
+  - TESTING-16-DEC-EPIC-007
+  - TESTING-16-DEC-EPIC-008
+  - TESTING-16-DEC-STORY-021
   rule: The Mobile App reaches all data and business logic only through the Common API.
   adrs:
-  - ADR-0002
+  - ADR-0010
   status: existing
   external: false
 - id: component:relational-database
@@ -76,11 +101,14 @@ nodes:
   owner: ''
   tech:
     managed_service: PostgreSQL
-  responsibility: Primary datastore owned by the Common API; runs on PostgreSQL.
-  serves: []
+  responsibility: Primary datastore owned by the Common API; runs on PostgreSQL. No code connects to it
+    yet.
+  serves:
+  - TESTING-16-DEC-STORY-024
+  - TESTING-16-DEC-STORY-025
   rule: Only the Common API reads or writes the Relational Database.
   adrs:
-  - ADR-0004
+  - ADR-0012
   status: existing
   external: false
 - id: component:web-app
@@ -97,28 +125,22 @@ nodes:
     styling: Tailwind CSS
     testing_tool_e2e: Playwright
     testing_tool_unit: Vitest
-  responsibility: Browser client of the common application, giving web users the shared functionality
+  responsibility: Browser client of the common application (React), giving web users the shared functionality
     through the Common API.
-  serves: []
+  serves:
+  - TESTING-16-DEC-EPIC-002
+  - TESTING-16-DEC-EPIC-003
+  - TESTING-16-DEC-EPIC-004
+  - TESTING-16-DEC-EPIC-005
+  - TESTING-16-DEC-EPIC-006
+  - TESTING-16-DEC-EPIC-007
+  - TESTING-16-DEC-EPIC-008
+  - TESTING-16-DEC-STORY-021
   rule: The Web App reaches all data and business logic only through the Common API.
   adrs:
-  - ADR-0001
+  - ADR-0009
   status: existing
   external: false
-- id: external:auth0
-  name: Auth0
-  kind: external_system
-  layer: ''
-  repo: ''
-  directory: ''
-  owner: ''
-  tech: {}
-  responsibility: ''
-  serves: []
-  rule: ''
-  adrs: []
-  status: existing
-  external: true
 edges:
 - id: component:common-api>component:identity-provider
   from: component:common-api
@@ -129,8 +151,19 @@ edges:
   label: token validation
   status: planned
   adrs:
-  - ADR-0003
-  - ADR-0005
+  - ADR-0011
+  - ADR-0013
+- id: component:common-api>component:identity-provider:x
+  from: component:common-api
+  to: component:identity-provider
+  kind: sync
+  protocol: http
+  direction: forward
+  label: ''
+  status: planned
+  adrs:
+  - ADR-0011
+  - ADR-0013
 - id: component:common-api>component:relational-database
   from: component:common-api
   to: component:relational-database
@@ -140,18 +173,8 @@ edges:
   label: SQL
   status: planned
   adrs:
-  - ADR-0003
-  - ADR-0004
-- id: component:common-api>external:auth0
-  from: component:common-api
-  to: external:auth0
-  kind: sync
-  protocol: http
-  direction: forward
-  label: ''
-  status: existing
-  adrs:
-  - ADR-0003
+  - ADR-0011
+  - ADR-0012
 - id: component:mobile-app>component:common-api
   from: component:mobile-app
   to: component:common-api
@@ -161,8 +184,8 @@ edges:
   label: HTTPS/JSON
   status: planned
   adrs:
-  - ADR-0002
-  - ADR-0003
+  - ADR-0010
+  - ADR-0011
 - id: component:web-app>component:common-api
   from: component:web-app
   to: component:common-api
@@ -172,8 +195,8 @@ edges:
   label: HTTPS/JSON
   status: planned
   adrs:
-  - ADR-0001
-  - ADR-0003
+  - ADR-0009
+  - ADR-0011
 boundaries: []
 history:
 - revision: 1
@@ -187,3 +210,16 @@ history:
   at: '2026-12-17T08:16:10.317109+00:00'
   by: usr_664163e8e635
   summary: First version
+- revision: 2
+  based_on:
+    revision: 1
+    ref: run:run_6e3ba52b9d93
+  source: architecture-bootstrap
+  work_item_id: TESTING-16-DEC-CHORE-002
+  run_id: run_e1321bedd18f
+  ref: run:run_e1321bedd18f
+  at: '2026-12-22T06:51:22.514533+00:00'
+  by: usr_664163e8e635
+  summary: 'Refresh the architecture from the repository: survey the code as it is now and update the
+    accepted architecture where the code differs (new, removed or changed components, seams and decisions).
+    Keep w'

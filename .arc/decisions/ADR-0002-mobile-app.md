@@ -2,8 +2,8 @@
 id: ADR-0002
 category: component
 title: Mobile App
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0010
 component_id: comp_mobile_app
 responsibility: Mobile client of the common application, giving mobile users the same
   shared functionality through the Common API.

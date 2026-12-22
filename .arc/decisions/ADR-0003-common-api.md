@@ -2,8 +2,8 @@
 id: ADR-0003
 category: component
 title: Common API
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0011
 component_id: comp_common_api
 responsibility: Single shared backend holding the common business logic and data access
   used by both the web and mobile clients.

@@ -2,8 +2,8 @@
 id: ADR-0004
 category: component
 title: Relational Database
-status: accepted
-superseded_by: null
+status: superseded
+superseded_by: ADR-0012
 component_id: comp_relational_database
 responsibility: Primary datastore owned by the Common API; runs on PostgreSQL.
 kind: infrastructure
