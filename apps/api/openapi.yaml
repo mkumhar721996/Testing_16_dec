@@ -1,0 +1,165 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 0.1.0
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Health check
+      responses:
+        '200':
+          description: The API is up
+  /patients/{patientId}/clinical-background:
+    get:
+      summary: Read a patient's medical history, allergies and conditions
+      parameters:
+        - $ref: '#/components/parameters/patientId'
+      responses:
+        '200':
+          description: The record with the caller's permissions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClinicalBackgroundRecord'
+        '401': { description: No valid sign-in }
+        '403': { description: The caller may not view this record }
+  /patients/{patientId}/clinical-background/entries:
+    post:
+      summary: Add an entry (care-team clinician only)
+      parameters:
+        - $ref: '#/components/parameters/patientId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryWrite'
+      responses:
+        '201':
+          description: The saved entry and the new record version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WriteResult'
+        '400': { description: Name is required, or the status does not fit the section }
+        '401': { description: No valid sign-in }
+        '403': { description: The caller may not edit this record }
+        '409': { $ref: '#/components/responses/StaleRecord' }
+  /patients/{patientId}/clinical-background/entries/{entryId}:
+    patch:
+      summary: Change an entry (care-team clinician only)
+      parameters:
+        - $ref: '#/components/parameters/patientId'
+        - { name: entryId, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EntryWrite'
+      responses:
+        '200':
+          description: The saved entry and the new record version
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WriteResult'
+        '400': { description: Name is required, or the status does not fit the section }
+        '401': { description: No valid sign-in }
+        '403': { description: The caller may not edit this record }
+        '404': { description: No such entry }
+        '409': { $ref: '#/components/responses/StaleRecord' }
+    delete:
+      summary: Delete an entry (admin only; soft delete)
+      parameters:
+        - $ref: '#/components/parameters/patientId'
+        - { name: entryId, in: path, required: true, schema: { type: string } }
+      responses:
+        '204': { description: Deleted }
+        '401': { description: No valid sign-in }
+        '403': { description: The caller is not an admin }
+        '404': { description: No such entry }
+  /patients/{patientId}/clinical-background/export:
+    get:
+      summary: Export the entries (admin only)
+      parameters:
+        - $ref: '#/components/parameters/patientId'
+      responses:
+        '200':
+          description: The patient's entries
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  patientId: { type: string, format: uuid }
+                  entries:
+                    type: array
+                    items: { $ref: '#/components/schemas/Entry' }
+        '401': { description: No valid sign-in }
+        '403': { description: The caller is not an admin }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    patientId:
+      name: patientId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    StaleRecord:
+      description: The record changed after it was loaded; reload and try again
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              code: { type: string, enum: [STALE_RECORD] }
+              message: { type: string }
+              lastUpdatedByName: { type: string, nullable: true }
+              lastUpdatedAt: { type: string, format: date-time, nullable: true }
+  schemas:
+    Entry:
+      type: object
+      properties:
+        id: { type: string }
+        patientId: { type: string, format: uuid }
+        category: { type: string, enum: [history, allergies, conditions] }
+        name: { type: string }
+        status: { type: string, description: 'history Past/Ongoing; allergies Mild/Moderate/Severe; conditions Active/Managed/Resolved' }
+        detail: { type: string }
+        updatedById: { type: string }
+        updatedByName: { type: string }
+        updatedAt: { type: string, format: date-time }
+    EntryWrite:
+      type: object
+      required: [name, status, expectedVersion]
+      properties:
+        category: { type: string, enum: [history, allergies, conditions], description: Required when adding; ignored when changing }
+        name: { type: string }
+        status: { type: string }
+        detail: { type: string }
+        expectedVersion: { type: integer, minimum: 0 }
+    WriteResult:
+      type: object
+      properties:
+        entry: { $ref: '#/components/schemas/Entry' }
+        version: { type: integer }
+    ClinicalBackgroundRecord:
+      type: object
+      properties:
+        patientDisplayName: { type: string, nullable: true }
+        version: { type: integer }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/Entry' }
+        permissions:
+          type: object
+          properties:
+            canEdit: { type: boolean }
+            canExport: { type: boolean }
+            canDelete: { type: boolean }

@@ -1,0 +1,40 @@
+/* Prototype classes that the design system does not define; tokens only. */
+.page {
+  padding-bottom: var(--space-6);
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  justify-content: space-between;
+}
+.sec-head h2 {
+  margin: 0;
+}
+.entry-name {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: anywhere;
+}
+.cell-detail {
+  min-width: calc(var(--space-6) * 4);
+  overflow-wrap: anywhere;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.badge {
+  padding-block: var(--space-1);
+}
+.badge-info {
+  background: var(--color-info-subtle);
+  color: var(--color-info);
+  border-color: var(--color-info);
+}
