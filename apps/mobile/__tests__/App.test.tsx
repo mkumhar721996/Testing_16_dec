@@ -2,10 +2,25 @@ import React from 'react';
 import ReactTestRenderer from 'react-test-renderer';
 import App from '../src/App';
 
-test('renders the home screen title', async () => {
+const profile = {
+  id: 'p-1',
+  firstName: 'Priya',
+  lastName: 'Raman',
+  dateOfBirth: '1986-03-14',
+  sex: 'Female',
+  language: 'English',
+  phone: '07700 900123',
+  email: 'priya.raman@example.com',
+  address: '',
+  emergencyContact: '',
+  version: 1,
+};
+
+test('renders the My profile screen title', async () => {
+  globalThis.fetch =jest.fn().mockResolvedValue({ ok: true, json: async () => profile });
   let renderer!: ReactTestRenderer.ReactTestRenderer;
-  await ReactTestRenderer.act(() => {
+  await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(<App />);
   });
-  expect(JSON.stringify(renderer.toJSON())).toContain('Mobile App');
+  expect(JSON.stringify(renderer.toJSON())).toContain('My profile');
 });
