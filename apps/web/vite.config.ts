@@ -4,4 +4,6 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  // The design-system stylesheets live at the repository root, outside this app.
+  server: { fs: { allow: ['../..'] } },
 });
