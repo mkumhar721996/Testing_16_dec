@@ -16,8 +16,12 @@ const profile = {
   version: 1,
 };
 
+// The first render pays the cold react-native transform/module-load cost, which can exceed
+// Jest's 5s default on a cold cache (the test itself runs in well under a second warm).
+jest.setTimeout(30000);
+
 test('renders the My profile screen title', async () => {
-  globalThis.fetch =jest.fn().mockResolvedValue({ ok: true, json: async () => profile });
+  globalThis.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => profile });
   let renderer!: ReactTestRenderer.ReactTestRenderer;
   await ReactTestRenderer.act(async () => {
     renderer = ReactTestRenderer.create(<App />);
