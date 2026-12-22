@@ -12,6 +12,8 @@ export class MfaController {
 
   @Get()
   status(@Req() req: AuthedRequest): Promise<{ enabled: boolean }> {
+    // Staff are always challenged for a second factor, so their status is always on.
+    if (!this.isPatient(req.user)) return Promise.resolve({ enabled: true });
     return this.mfa.status(req.user.sub);
   }
 
@@ -31,8 +33,10 @@ export class MfaController {
   }
 
   private requirePatient(user: AuthUser): void {
-    if (user.roles.some((role) => role !== 'patient') || !user.roles.includes('patient')) {
-      throw new ForbiddenException();
-    }
+    if (!this.isPatient(user)) throw new ForbiddenException();
+  }
+
+  private isPatient(user: AuthUser): boolean {
+    return user.roles.includes('patient') && user.roles.every((role) => role === 'patient');
   }
 }

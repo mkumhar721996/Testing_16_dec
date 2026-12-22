@@ -19,18 +19,19 @@ export function useApiFetch(onUnauthorized: () => void) {
 
   return useCallback(
     async <T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<T> => {
-      let response: Response;
+      let token: string | undefined;
       try {
-        const token = await getAccessTokenSilently();
-        response = await fetch(`${API_URL}${path}`, {
-          method: init.method ?? 'GET',
-          headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-          body: init.body === undefined ? undefined : JSON.stringify(init.body),
-        });
+        token = await getAccessTokenSilently();
       } catch {
         onUnauthorized();
         throw new UnauthorizedError();
       }
+      // A network failure here propagates as itself; it is not a lost session.
+      const response = await fetch(`${API_URL}${path}`, {
+        method: init.method ?? 'GET',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: init.body === undefined ? undefined : JSON.stringify(init.body),
+      });
       if (response.status === 401) {
         onUnauthorized();
         throw new UnauthorizedError();

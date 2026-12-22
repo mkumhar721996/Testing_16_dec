@@ -1,4 +1,4 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 
 export interface PatientAppMetadata {
   patient_mfa_enabled?: boolean;
@@ -32,6 +32,7 @@ interface PendingMethod {
  */
 @Injectable()
 export class HttpAuth0ManagementClient extends Auth0ManagementClient {
+  private readonly logger = new Logger(HttpAuth0ManagementClient.name);
   private cachedToken?: { value: string; expiresAt: number };
 
   async getAppMetadata(sub: string): Promise<PatientAppMetadata> {
@@ -40,6 +41,11 @@ export class HttpAuth0ManagementClient extends Auth0ManagementClient {
   }
 
   async createAuthenticationMethod(sub: string, method: { type: 'totp' }): Promise<TotpEnrolment> {
+    // Drop stale unconfirmed authenticators so confirm can only match the one just created.
+    const existing = await this.call<PendingMethod[]>('GET', `${this.userPath(sub)}/authentication-methods`);
+    for (const stale of existing.filter((m) => m.type === 'totp' && m.confirmed === false)) {
+      await this.call('DELETE', `${this.userPath(sub)}/authentication-methods/${encodeURIComponent(stale.id)}`);
+    }
     const created = await this.call<{ barcode_uri: string; totp_secret: string }>(
       'POST',
       `${this.userPath(sub)}/authentication-methods`,
@@ -83,8 +89,12 @@ export class HttpAuth0ManagementClient extends Auth0ManagementClient {
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     });
-    if (response.status >= 400 && response.status < 500) throw new ManagementRejection();
-    if (!response.ok) throw new ServiceUnavailableException();
+    // 400 is how Auth0 rejects a wrong one-time code; any other failure is ours, not the patient's.
+    if (response.status === 400) throw new ManagementRejection();
+    if (!response.ok) {
+      this.logger.error(`Auth0 Management API ${method} ${path.replace(/users\/[^/]+/, 'users/:sub')} -> ${response.status}`);
+      throw new ServiceUnavailableException();
+    }
     return (response.status === 204 ? undefined : await response.json()) as T;
   }
 
