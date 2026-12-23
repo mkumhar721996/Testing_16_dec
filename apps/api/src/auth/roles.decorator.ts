@@ -1,6 +1,8 @@
 import { SetMetadata } from '@nestjs/common';
 
-export type Role = 'doctor' | 'patient' | 'admin';
+export const ROLE_NAMES = ['doctor', 'patient', 'admin'] as const;
+
+export type Role = (typeof ROLE_NAMES)[number];
 
 export const ROLES_KEY = 'roles';
 

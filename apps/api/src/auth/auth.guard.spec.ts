@@ -44,6 +44,13 @@ describe('AuthGuard', () => {
     expect(req.user).toEqual({ sub: 'auth0|u1', name: 'Dr. Nair', roles: ['doctor'], patientId: undefined });
   });
 
+  it('keeps only known role strings from the token', async () => {
+    const claims = { ...valid(), [`${config.claimNamespace}roles`]: ['doctor', 'superuser', 7, null, {}] };
+    const { ctx, req } = context(`Bearer ${token(claims)}`);
+    await guard.canActivate(ctx);
+    expect((req.user as { roles: string[] }).roles).toEqual(['doctor']);
+  });
+
   it.each([
     ['no header', undefined],
     ['not a bearer token', 'Basic abc'],

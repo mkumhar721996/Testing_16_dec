@@ -1,6 +1,6 @@
 import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { createPublicKey, createVerify, JsonWebKey } from 'node:crypto';
-import { AuthUser, Role } from './roles.decorator';
+import { AuthUser, Role, ROLE_NAMES } from './roles.decorator';
 
 export interface AuthConfig {
   issuer: string;
@@ -27,7 +27,9 @@ const fetchJwks: KeyFetcher = async (uri) => {
   return ((await res.json()) as { keys: Jwk[] }).keys;
 };
 
-const decode = (part: string): Record<string, unknown> => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
+const isRole = (value: unknown): value is Role => ROLE_NAMES.includes(value as Role);
+
+const decode =(part: string): Record<string, unknown> => JSON.parse(Buffer.from(part, 'base64url').toString('utf8'));
 
 /** ADR-0007: validates the Auth0-issued bearer token on every request and sets `request.user`. */
 @Injectable()
@@ -81,7 +83,7 @@ export class AuthGuard implements CanActivate {
     return {
       sub: claims.sub,
       name: typeof custom('name') === 'string' ? (custom('name') as string) : '',
-      roles: Array.isArray(custom('roles')) ? (custom('roles') as Role[]) : [],
+      roles: ([] as unknown[]).concat(custom('roles') ?? []).filter(isRole),
       patientId: typeof patientId === 'string' ? patientId : undefined,
     };
   }

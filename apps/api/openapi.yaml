@@ -57,7 +57,15 @@ paths:
                     items: { $ref: '#/components/schemas/InteractionHit' }
 components:
   securitySchemes:
-    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Auth0 RS256 access token, validated on every request. The API needs AUTH0_ISSUER, AUTH0_AUDIENCE and
+        AUTH0_CLAIM_NAMESPACE; without them every request is refused with 401. The token carries the custom claims
+        `<namespace>name`, `<namespace>roles` (doctor, patient, admin) and `<namespace>patientId`, which the
+        Identity epic's Auth0 tenant must issue.
   schemas:
     CreatePrescription:
       type: object
