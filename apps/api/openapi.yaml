@@ -1,0 +1,109 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Liveness check (public)
+      security: []
+      responses:
+        '200':
+          description: The API is up
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, example: ok }
+  /me/patients:
+    get:
+      summary: Patients the signed-in user may view (self for a patient, linked patients for a caregiver)
+      responses:
+        '200':
+          description: The patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PatientSummary' }
+        '401': { description: Missing or invalid token }
+  /patients/{patientId}/medications:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Medications currently prescribed to a patient
+      responses:
+        '200':
+          description: The patient and their current medications
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [patient, medications]
+                properties:
+                  patient: { $ref: '#/components/schemas/PatientSummary' }
+                  medications:
+                    type: array
+                    items: { $ref: '#/components/schemas/Medication' }
+        '401': { description: Missing or invalid token }
+        '403': { description: The user is not the patient or a linked caregiver }
+    post:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+    put:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+    patch:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+    delete:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+  /patients/{patientId}/medications/{medicationId}:
+    parameters:
+      - { name: patientId, in: path, required: true, schema: { type: string } }
+      - { name: medicationId, in: path, required: true, schema: { type: string } }
+    put:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+    patch:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+    delete:
+      summary: Always refused for patients and caregivers
+      responses:
+        '403': { description: Medications cannot be changed by patients or caregivers }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    PatientSummary:
+      type: object
+      required: [id, name, mrn, relationship]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        mrn: { type: string }
+        relationship: { type: string, enum: [self, caregiver] }
+    Medication:
+      type: object
+      required: [id, name, dose, frequency]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        dose: { type: string }
+        frequency: { type: string }
+        purpose: { type: string }
+        prescriber: { type: string }
+        startedOn: { type: string, format: date }
+        instructions: { type: string }
