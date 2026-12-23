@@ -1,7 +1,19 @@
+import { MedicationsPage } from './medications/MedicationsPage';
+import { SessionProvider, type Session } from './session/session';
+import { AppShell } from './shell/AppShell';
+
+// Placeholder until Auth0 sign-in lands: a token can be supplied for local runs.
+const session: Session = {
+  getAccessToken: async () => import.meta.env.VITE_DEV_ACCESS_TOKEN ?? '',
+  subject: '',
+};
+
 export function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
-    </main>
+    <SessionProvider value={session}>
+      <AppShell>
+        <MedicationsPage />
+      </AppShell>
+    </SessionProvider>
   );
 }
