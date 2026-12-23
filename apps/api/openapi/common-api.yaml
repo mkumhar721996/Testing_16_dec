@@ -1,0 +1,35 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 0.1.0
+paths:
+  /results/mine:
+    get:
+      summary: The signed-in patient's clinician-reviewed lab and test results, newest first
+      description: Results no clinician has reviewed are never returned. The patient is taken from the token.
+      responses:
+        '200':
+          description: Reviewed results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PatientResult'
+        '401':
+          description: No authenticated patient
+components:
+  schemas:
+    PatientResult:
+      type: object
+      required: [id, name, type, takenOn, value, flag, reviewedBy, reviewedAt, comment]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string, enum: [lab, test] }
+        takenOn: { type: string, format: date }
+        value: { type: string }
+        flag: { type: string, enum: [in_range, out_of_range] }
+        reviewedBy: { type: string }
+        reviewedAt: { type: string, format: date }
+        comment: { type: string, nullable: true }
