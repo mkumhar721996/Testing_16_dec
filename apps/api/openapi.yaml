@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+security:
+  - bearerAuth: []
+paths:
+  /patients/{patientId}:
+    get:
+      summary: Patient header (doctor, admin, or the patient themselves)
+      parameters: [{ $ref: '#/components/parameters/patientId' }]
+      responses:
+        '200': { description: The patient, content: { application/json: { schema: { $ref: '#/components/schemas/Patient' } } } }
+        '401': { description: No valid sign-in }
+        '403': { description: Not allowed }
+        '404': { description: Patient not found }
+  /patients/{patientId}/care-record:
+    get:
+      summary: Visit notes and diagnoses (doctor, or the patient themselves; admins get 403)
+      parameters: [{ $ref: '#/components/parameters/patientId' }]
+      responses:
+        '200':
+          description: The patient and their current notes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [patient, notes]
+                properties:
+                  patient: { $ref: '#/components/schemas/Patient' }
+                  notes: { type: array, items: { $ref: '#/components/schemas/Note' } }
+        '401': { description: No valid sign-in }
+        '403': { description: Not allowed }
+        '404': { description: Patient not found }
+  /patients/{patientId}/visit-notes:
+    post:
+      summary: Record a visit note (doctor only)
+      parameters: [{ $ref: '#/components/parameters/patientId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NoteContent' } } } }
+      responses:
+        '201': { description: The saved note, content: { application/json: { schema: { $ref: '#/components/schemas/Note' } } } }
+        '400': { description: Visit note is required }
+        '401': { description: No valid sign-in }
+        '403': { description: Not a doctor }
+  /visit-notes/{noteId}:
+    put:
+      summary: Edit a visit note (the recording doctor only); adds a version
+      parameters: [{ $ref: '#/components/parameters/noteId' }]
+      requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/NoteContent' } } } }
+      responses:
+        '200': { description: The updated note, content: { application/json: { schema: { $ref: '#/components/schemas/Note' } } } }
+        '400': { description: Visit note is required }
+        '401': { description: No valid sign-in }
+        '403': { description: Not the recording doctor }
+        '404': { description: Note not found }
+  /visit-notes/{noteId}/history:
+    get:
+      summary: Earlier versions of a note (the recording doctor only)
+      parameters: [{ $ref: '#/components/parameters/noteId' }]
+      responses:
+        '200':
+          description: Earlier versions, newest first
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [versions]
+                properties:
+                  versions:
+                    type: array
+                    items:
+                      type: object
+                      required: [version, text, diagnoses, savedAt]
+                      properties:
+                        version: { type: integer }
+                        text: { type: string }
+                        diagnoses: { type: array, items: { type: string } }
+                        savedAt: { type: string, format: date-time }
+        '401': { description: No valid sign-in }
+        '403': { description: Not the recording doctor }
+        '404': { description: Note not found }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    patientId: { name: patientId, in: path, required: true, schema: { type: string } }
+    noteId: { name: noteId, in: path, required: true, schema: { type: string } }
+  schemas:
+    Patient:
+      type: object
+      required: [id, name, mrn, dateOfBirth]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        mrn: { type: string }
+        dateOfBirth: { type: string, format: date }
+    NoteContent:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        diagnoses: { type: array, items: { type: string } }
+    Note:
+      type: object
+      required: [id, recordedAt, author, text, diagnoses, editedAt, canEdit, hasHistory]
+      properties:
+        id: { type: string }
+        recordedAt: { type: string, format: date-time }
+        author:
+          type: object
+          required: [id, name]
+          properties: { id: { type: string }, name: { type: string } }
+        text: { type: string }
+        diagnoses: { type: array, items: { type: string } }
+        editedAt: { type: string, format: date-time, nullable: true }
+        canEdit: { type: boolean }
+        hasHistory: { type: boolean }

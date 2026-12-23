@@ -1,0 +1,11 @@
+.note-row { padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-border); }
+.note-row:last-child { border-bottom: 0; }
+.note-text { margin: 0; max-width: 72ch; overflow-wrap: anywhere; }
+.note-meta { font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.drawer { display: flex; flex-direction: column; }
+.drawer.is-wide { width: min(100%, calc(var(--size-drawer-width) + var(--space-6))); }
+.drawer-head, .drawer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); }
+.drawer-body { padding: var(--space-3); overflow-y: auto; flex: 1; }
+.drawer-foot { border-top: var(--border-width) solid var(--color-border); justify-content: flex-end; }
+.version { padding: var(--space-3); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-md); }
+.note-badge { padding-block: var(--space-1); }
