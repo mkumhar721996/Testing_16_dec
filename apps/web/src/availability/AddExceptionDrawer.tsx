@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useModalFocus } from './useModalFocus';
 import { ExceptionType, NewException } from './availabilityClient';
 import { EXCEPTION_LABELS } from './ExceptionsCard';
 
@@ -15,11 +16,8 @@ export function AddExceptionDrawer({ busy, onSubmit, onClose }: Props) {
   const [note, setNote] = useState('');
   const [missingStart, setMissingStart] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModalFocus(dialogRef, onClose);
 
   const submit = () => {
     if (!startDate) {
@@ -32,7 +30,7 @@ export function AddExceptionDrawer({ busy, onSubmit, onClose }: Props) {
   return (
     <>
       <div className="backdrop" onClick={onClose} />
-      <div className="drawer stack" role="dialog" aria-modal="true" aria-labelledby="ex-dt">
+      <div ref={dialogRef} className="drawer stack" role="dialog" aria-modal="true" aria-labelledby="ex-dt">
         <h2 id="ex-dt" className="card-title">
           Add exception
         </h2>

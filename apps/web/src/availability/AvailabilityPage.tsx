@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './availability.css';
+import { RemoveExceptionDialog } from './RemoveExceptionDialog';
 import { AddExceptionDrawer } from './AddExceptionDrawer';
 import { AdminClinicianPicker } from './AdminClinicianPicker';
 import { AffectedAppointmentsPanel } from './AffectedAppointmentsPanel';
@@ -16,7 +17,7 @@ import {
   Session,
 } from './availabilityClient';
 import { EXCEPTION_LABELS, ExceptionsCard } from './ExceptionsCard';
-import { formatRange, localDate } from './format';
+import { localDate } from './format';
 import { DaySlots, PatientPreviewCard } from './PatientPreviewCard';
 import { DayDraft, WeeklyHoursCard } from './WeeklyHoursCard';
 
@@ -330,27 +331,7 @@ export function AvailabilityPage({ session, client: injected, clinician }: Avail
       {drawerOpen && <AddExceptionDrawer busy={busy} onSubmit={addException} onClose={() => setDrawerOpen(false)} />}
 
       {removing && (
-        <>
-          <div className="backdrop" onClick={() => setRemoving(null)} />
-          <div className="modal stack" role="dialog" aria-modal="true" aria-labelledby="rm-t">
-            <h2 id="rm-t" className="card-title">
-              Remove this exception?
-            </h2>
-            <p>
-              {removing.note ? `${removing.note}, ` : ''}
-              {formatRange(removing.startDate, removing.endDate)} will be removed and your weekly hours apply on those
-              days again. Patients can book open slots then.
-            </p>
-            <div className="cluster">
-              <button type="button" className="btn btn-danger" onClick={removeException}>
-                Remove exception
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={() => setRemoving(null)}>
-                Keep exception
-              </button>
-            </div>
-          </div>
-        </>
+        <RemoveExceptionDialog exception={removing} onRemove={removeException} onClose={() => setRemoving(null)} />
       )}
 
       {notice && !isAdmin && (
