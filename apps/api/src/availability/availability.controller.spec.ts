@@ -84,7 +84,33 @@ describe('AvailabilityController', () => {
     expect(res.body.exceptions).toEqual([]);
   });
 
+  it('registers a clinician on their first write, before any row references them', async () => {
+    await http().put('/clinicians/c1/weekly-hours').set(as('clinician-c1')).send(mondayHours).expect(200);
+    const res = await http().get('/clinicians').set(as('admin-1')).expect(200);
+    expect(res.body).toEqual([{ id: 'c1', name: 'Dr Priya Raman' }]);
+  });
+
+  it('registers a clinician on their first exception too', async () => {
+    await http()
+      .post('/clinicians/c2/exceptions')
+      .set(as('clinician-c2'))
+      .send({ type: 'leave', startDate: '2026-12-28', endDate: '2027-01-01' })
+      .expect(201);
+    const res = await http().get('/clinicians').set(as('admin-1')).expect(200);
+    expect(res.body).toEqual([{ id: 'c2', name: 'Dr Samuel Adeyemi' }]);
+  });
+
+  it('answers 404 when an admin writes for a clinician that does not exist', async () => {
+    await http().put('/clinicians/nobody/weekly-hours').set(as('admin-1')).send(mondayHours).expect(404);
+    await http()
+      .post('/clinicians/nobody/exceptions')
+      .set(as('admin-1'))
+      .send({ type: 'leave', startDate: '2026-12-28', endDate: '2027-01-01' })
+      .expect(404);
+  });
+
   it('lets an admin change any clinician and the clinician sees it (AC3)', async () => {
+    await http().get('/clinicians/c1/availability').set(as('clinician-c1')).expect(200);
     await http()
       .put('/clinicians/c1/weekly-hours')
       .set(as('admin-1'))

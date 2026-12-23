@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, ForbiddenException, Get, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, ForbiddenException, Get, NotFoundException, Param, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '../auth/auth.decorators';
 import { AuthUser } from '../auth/auth.types';
 import { AvailabilityService } from './availability.service';
@@ -19,20 +19,25 @@ export class AvailabilityController {
   @UseGuards(ClinicianAccessGuard)
   @Get(':id/availability')
   async getAvailability(@Param('id') id: string, @CurrentUser() user: AuthUser): Promise<Availability> {
-    // A clinician's own visit registers them, so admins can find them in the picker.
-    if (user.role === 'clinician') await this.service.upsertClinician({ id: user.id, name: user.name });
+    await this.ensureClinician(id, user);
     return this.service.getAvailability(id);
   }
 
   @UseGuards(ClinicianAccessGuard)
   @Put(':id/weekly-hours')
-  setWeeklyHours(@Param('id') id: string, @Body() body: { days?: unknown }): Promise<ChangeResult> {
+  async setWeeklyHours(
+    @Param('id') id: string,
+    @Body() body: { days?: unknown },
+    @CurrentUser() user: AuthUser,
+  ): Promise<ChangeResult> {
+    await this.ensureClinician(id, user);
     return this.service.setWeeklyHours(id, body?.days);
   }
 
   @UseGuards(ClinicianAccessGuard)
   @Post(':id/exceptions')
-  addException(@Param('id') id: string, @Body() body: unknown): Promise<ChangeResult> {
+  async addException(@Param('id') id: string, @Body() body: unknown, @CurrentUser() user: AuthUser): Promise<ChangeResult> {
+    await this.ensureClinician(id, user);
     return this.service.addException(id, body);
   }
 
@@ -46,5 +51,17 @@ export class AvailabilityController {
   @Get(':id/slots')
   async slots(@Param('id') id: string, @Query('date') date: string): Promise<{ date: string; slots: string[] }> {
     return { date, slots: await this.service.getOpenSlots(id, date) };
+  }
+
+  /**
+   * The rows reference the clinician, so they must exist before anything is written. A clinician's own
+   * request registers them (which also lets admins find them in the picker); an admin cannot invent one.
+   */
+  private async ensureClinician(id: string, user: AuthUser): Promise<void> {
+    if (user.role === 'clinician') {
+      await this.service.upsertClinician({ id: user.id, name: user.name });
+    } else if (!(await this.service.getClinician(id))) {
+      throw new NotFoundException('Clinician not found');
+    }
   }
 }
