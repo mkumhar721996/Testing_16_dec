@@ -99,4 +99,40 @@ describe('PrivacyRequestsService', () => {
     expect((await repo.get(r.id))?.dueAt).toEqual(first.dueAt);
     expect(notifications.sent).toHaveLength(1);
   });
+
+  it('allows only one of two concurrent extensions', async () => {
+    const r = await service.submit(patient, { type: 'copy' });
+    const results = await Promise.allSettled([service.extend(r.id), service.extend(r.id)]);
+    expect(results.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+    expect((await repo.get(r.id))?.dueAt).toEqual(addDays(r.dueAt, 60));
+    expect(notifications.sent).toHaveLength(1);
+  });
+
+  it('leaves a copy request open when saving it fails, so it can be retried', async () => {
+    const r = await service.submit(patient, { type: 'copy' });
+    jest.spyOn(repo, 'save').mockRejectedValueOnce(new Error('disk full'));
+    await expect(service.fulfil(r.id)).rejects.toThrow('disk full');
+    expect((await repo.get(r.id))?.status).toBe('open');
+    expect((await service.fulfil(r.id)).files).toHaveLength(2);
+  });
+
+  it('rebuilds the copy files of a fulfilled request after a restart', async () => {
+    const r = await service.submit(patient, { type: 'copy' });
+    await service.fulfil(r.id);
+    const restarted = new PrivacyRequestsService(repo, content, notifications, {
+      now: () => now,
+    });
+    const pdf = await restarted.artefact(r.id, 'pdf');
+    const json = await restarted.artefact(r.id, 'json');
+    expect(pdf.bytes.subarray(0, 4).toString()).toBe('%PDF');
+    expect(JSON.parse(json.bytes.toString()).documents).toHaveLength(4);
+  });
+
+  it('refuses downloads for a request that is not fulfilled or not a copy', async () => {
+    const copy = await service.submit(patient, { type: 'copy' });
+    await expect(service.artefact(copy.id, 'pdf')).rejects.toMatchObject({ status: 409 });
+    const erasure = await service.submit(patient, { type: 'erasure' });
+    await service.fulfil(erasure.id);
+    await expect(service.artefact(erasure.id, 'pdf')).rejects.toMatchObject({ status: 409 });
+  });
 });

@@ -20,6 +20,11 @@ import { PrivacyRequestsService } from './privacy-requests.service';
 const TYPES: PrivacyRequestType[] = ['copy', 'erasure'];
 const NOTE_MAX = 1000;
 
+/** The name is derived from patient data, so it is cleaned here rather than trusted in the header. */
+function attachment(name: string): string {
+  return `attachment; filename="${name.replace(/[^A-Za-z0-9._-]/g, '_')}"`;
+}
+
 @Controller('privacy-requests')
 @UseGuards(AuthGuard)
 export class PrivacyRequestsController {
@@ -87,7 +92,7 @@ export class PrivacyRequestsController {
     const { name, bytes } = await this.service.artefact(id, 'pdf');
     return new StreamableFile(bytes, {
       type: 'application/pdf',
-      disposition: `attachment; filename="${name}"`,
+      disposition: attachment(name),
     });
   }
 
@@ -97,7 +102,7 @@ export class PrivacyRequestsController {
     const { name, bytes } = await this.service.artefact(id, 'json');
     return new StreamableFile(bytes, {
       type: 'application/json',
-      disposition: `attachment; filename="${name}"`,
+      disposition: attachment(name),
     });
   }
 }

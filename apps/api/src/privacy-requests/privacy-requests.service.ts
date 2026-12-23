@@ -34,6 +34,8 @@ export class PrivacyRequestsService {
   /** Bundles built when a copy request was fulfilled, so the PDF and JSON downloads share one load. */
   private readonly bundles = new Map<string, CopyBundle>();
 
+  private readonly extending = new Set<string>();
+
   constructor(
     private readonly repo: PrivacyRequestRepository,
     private readonly content: RecordContentPort,
@@ -86,6 +88,19 @@ export class PrivacyRequestsService {
   }
 
   async extend(id: string): Promise<PrivacyRequest> {
+    // Serialise per request so two concurrent calls cannot both pass the extend-once check.
+    if (this.extending.has(id)) {
+      throw new ConflictException({ code: 'ALREADY_EXTENDED' });
+    }
+    this.extending.add(id);
+    try {
+      return await this.extendOnce(id);
+    } finally {
+      this.extending.delete(id);
+    }
+  }
+
+  private async extendOnce(id: string): Promise<PrivacyRequest> {
     const request = await this.require(id);
     if (request.status === 'fulfilled') {
       throw new ConflictException({ code: 'ALREADY_FULFILLED', dueAt: request.dueAt });
@@ -122,9 +137,14 @@ export class PrivacyRequestsService {
 
   async artefact(id: string, kind: 'pdf' | 'json'): Promise<{ name: string; bytes: Buffer }> {
     const request = await this.require(id);
-    const bundle = this.bundles.get(id);
-    if (request.type !== 'copy' || !bundle) {
+    if (request.type !== 'copy' || request.status !== 'fulfilled') {
       throw new ConflictException({ code: 'COPY_NOT_READY' });
+    }
+    // The cache is only an optimisation: after a restart the copy is rebuilt from the record.
+    let bundle = this.bundles.get(id);
+    if (!bundle) {
+      bundle = await this.copyBuilder.build(request.patientId);
+      this.bundles.set(id, bundle);
     }
     const name = bundle.files.find((f) => f.kind === kind)!.name;
     return {
@@ -141,27 +161,37 @@ export class PrivacyRequestsService {
     }
     const patientName = await this.content.displayName(request.patientId);
     let bundle: CopyBundle | undefined;
+    let counts: FulfilResult['counts'];
     if (request.type === 'copy') {
       bundle = await this.copyBuilder.build(request.patientId);
-      this.bundles.set(request.id, bundle);
+      counts = {
+        medicalHistory: bundle.json.medicalHistory.length,
+        allergies: bundle.json.allergies.length,
+        conditions: bundle.json.conditions.length,
+        documents: bundle.json.documents.length,
+      };
     } else {
+      // Erasing is idempotent, so a retry after a failed save is safe.
       await this.content.erasePersonalData(request.patientId);
+      const record = await this.content.load(request.patientId);
+      counts = {
+        medicalHistory: record.medicalHistory.length,
+        allergies: record.allergies.length,
+        conditions: record.conditions.length,
+        documents: record.documents.length,
+      };
     }
-    const record = await this.content.load(request.patientId);
+    // Only now, with every side effect done, is the request marked fulfilled.
     request.status = 'fulfilled';
     await this.repo.save(request);
+    if (bundle) this.bundles.set(request.id, bundle);
     return {
       bundle,
       result: {
         reference: request.reference,
         type: request.type,
         patientName,
-        counts: {
-          medicalHistory: record.medicalHistory.length,
-          allergies: record.allergies.length,
-          conditions: record.conditions.length,
-          documents: record.documents.length,
-        },
+        counts,
         files: bundle?.files ?? [],
       },
     };

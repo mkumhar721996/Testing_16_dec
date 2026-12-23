@@ -104,7 +104,7 @@ describe('PrivacyRequestsController', () => {
       .expect(200)
       .expect('Content-Type', /application\/json/);
     expect(JSON.parse(json.text).profile).toBeDefined();
-    expect(load.mock.calls.length).toBe(2); // one build load, one count load; never one per download
+    expect(load.mock.calls.length).toBe(1); // one load builds the bundle and the counts; never one per download
   });
 
   it('extends once, then refuses with 409 (AC12, AC13)', async () => {
