@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      summary: Liveness check (public)
+      security: []
+      responses:
+        '200': { description: ok }
+  /clinicians:
+    get:
+      summary: Clinicians who have opened their availability (admin only)
+      responses:
+        '200':
+          description: Clinicians
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Clinician' } }
+        '401': { description: No valid Auth0 token }
+        '403': { description: Not an admin }
+  /clinicians/{id}/availability:
+    get:
+      summary: Weekly working hours and exceptions (that clinician or an admin)
+      parameters: [{ $ref: '#/components/parameters/ClinicianId' }]
+      responses:
+        '200':
+          description: Availability
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Availability' }
+        '401': { description: No valid Auth0 token }
+        '403': { description: Another clinician's availability }
+  /clinicians/{id}/weekly-hours:
+    put:
+      summary: Replace the weekly working hours; booked appointments are never cancelled
+      parameters: [{ $ref: '#/components/parameters/ClinicianId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [days]
+              properties:
+                days: { type: array, items: { $ref: '#/components/schemas/WeeklyDay' } }
+      responses:
+        '200': { $ref: '#/components/responses/ChangeResult' }
+        '400': { description: Invalid hours }
+        '401': { description: No valid Auth0 token }
+        '403': { description: Another clinician's availability }
+  /clinicians/{id}/exceptions:
+    post:
+      summary: Add a one-off exception such as leave
+      parameters: [{ $ref: '#/components/parameters/ClinicianId' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/NewException' }
+      responses:
+        '201': { $ref: '#/components/responses/ChangeResult' }
+        '400': { description: Invalid exception }
+        '401': { description: No valid Auth0 token }
+        '403': { description: Another clinician's availability }
+  /clinicians/{id}/exceptions/{exceptionId}:
+    delete:
+      summary: Remove an exception
+      parameters:
+        - $ref: '#/components/parameters/ClinicianId'
+        - { name: exceptionId, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/ChangeResult' }
+        '401': { description: No valid Auth0 token }
+        '403': { description: Another clinician's availability }
+        '404': { description: Exception not found }
+  /clinicians/{id}/slots:
+    get:
+      summary: Open 30-minute slots on a date (any signed-in user)
+      parameters:
+        - $ref: '#/components/parameters/ClinicianId'
+        - { name: date, in: query, required: true, schema: { type: string, format: date } }
+      responses:
+        '200':
+          description: Slot start times
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string }
+                  slots: { type: array, items: { type: string, example: '09:00' } }
+        '400': { description: Invalid date }
+        '401': { description: No valid Auth0 token }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  parameters:
+    ClinicianId: { name: id, in: path, required: true, schema: { type: string } }
+  responses:
+    ChangeResult:
+      description: The new availability and the booked appointments the change leaves outside it (they stay booked)
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              availability: { $ref: '#/components/schemas/Availability' }
+              affectedAppointments:
+                type: array
+                items: { $ref: '#/components/schemas/BookedAppointment' }
+  schemas:
+    Clinician:
+      type: object
+      properties: { id: { type: string }, name: { type: string } }
+    WeeklyDay:
+      type: object
+      required: [weekday, startTime, endTime]
+      properties:
+        weekday: { type: integer, minimum: 1, maximum: 7, description: ISO weekday, Monday is 1 }
+        startTime: { type: string, example: '09:00', description: HH:mm on a 30-minute boundary }
+        endTime: { type: string, example: '17:00' }
+    NewException:
+      type: object
+      required: [type, startDate, endDate]
+      properties:
+        type: { type: string, enum: [leave, training, other] }
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        note: { type: string }
+    Exception:
+      allOf:
+        - $ref: '#/components/schemas/NewException'
+        - type: object
+          properties: { id: { type: string } }
+    Availability:
+      type: object
+      properties:
+        weeklyHours: { type: array, items: { $ref: '#/components/schemas/WeeklyDay' } }
+        exceptions: { type: array, items: { $ref: '#/components/schemas/Exception' } }
+    BookedAppointment:
+      type: object
+      properties:
+        id: { type: string }
+        patientName: { type: string }
+        date: { type: string, format: date }
+        startTime: { type: string }
+        status: { type: string, enum: [Booked] }
