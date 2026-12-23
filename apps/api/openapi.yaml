@@ -1,0 +1,101 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+paths:
+  /patients/{patientId}/prescriptions:
+    parameters:
+      - name: patientId
+        in: path
+        required: true
+        schema: { type: string }
+    get:
+      summary: List a patient's medications, newest first
+      description: Doctors for any patient; a patient only for their own id.
+      security: [{ bearerAuth: [] }]
+      responses:
+        '200':
+          description: The medication list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Prescription' }
+        '401': { description: No valid sign-in }
+        '403': { description: Role not allowed, or another patient's list }
+    post:
+      summary: Record a prescription (doctors only)
+      description: >
+        Checks the prescription against the patient's medications and allergies.
+        An interaction answers 409 and saves nothing, unless acknowledgedInteractions is true.
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreatePrescription' }
+      responses:
+        '201':
+          description: Saved
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Prescription' }
+        '400': { description: Medication or dose missing, or unknown frequency }
+        '401': { description: No valid sign-in }
+        '403': { description: Only doctors can record prescriptions }
+        '409':
+          description: Interaction found; nothing was saved
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, interactions]
+                properties:
+                  code: { type: string, enum: [interaction_found] }
+                  interactions:
+                    type: array
+                    items: { $ref: '#/components/schemas/InteractionHit' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Auth0 RS256 access token, validated on every request. The API needs AUTH0_ISSUER, AUTH0_AUDIENCE and
+        AUTH0_CLAIM_NAMESPACE; without them every request is refused with 401. The token carries the custom claims
+        `<namespace>name`, `<namespace>roles` (doctor, patient, admin) and `<namespace>patientId`, which the
+        Identity epic's Auth0 tenant must issue.
+  schemas:
+    CreatePrescription:
+      type: object
+      required: [medication, dose, frequency]
+      properties:
+        medication: { type: string }
+        dose: { type: string }
+        frequency:
+          type: string
+          enum: [Once daily, Twice daily, Three times daily, As needed]
+        instructions: { type: string }
+        acknowledgedInteractions: { type: boolean }
+    InteractionHit:
+      type: object
+      required: [kind, with, message]
+      properties:
+        kind: { type: string, enum: [medication, allergy] }
+        with: { type: string }
+        message: { type: string }
+    Prescription:
+      type: object
+      required: [id, patientId, medication, dose, frequency, instructions, prescriberId, prescriberName, startedAt, status]
+      properties:
+        id: { type: string }
+        patientId: { type: string }
+        medication: { type: string }
+        dose: { type: string }
+        frequency: { type: string }
+        instructions: { type: string, nullable: true }
+        prescriberId: { type: string }
+        prescriberName: { type: string }
+        startedAt: { type: string, format: date-time }
+        status: { type: string, enum: [active] }
