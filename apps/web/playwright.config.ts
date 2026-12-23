@@ -7,7 +7,13 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${port}` },
   webServer: {
     // The build gets an interim clinician session; the availability e2e stubs the API routes.
-    command: `VITE_USER_ID=c1 VITE_USER_NAME="Dr Priya Raman" VITE_USER_ROLE=clinician VITE_ACCESS_TOKEN=fake-token pnpm exec tsc -b && pnpm exec vite build --mode e2e && pnpm exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `pnpm exec tsc -b && pnpm exec vite build --mode e2e && pnpm exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+    env: {
+      VITE_USER_ID: 'c1',
+      VITE_USER_NAME: 'Dr Priya Raman',
+      VITE_USER_ROLE: 'clinician',
+      VITE_ACCESS_TOKEN: 'fake-token',
+    },
     url: `http://127.0.0.1:${port}`,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,

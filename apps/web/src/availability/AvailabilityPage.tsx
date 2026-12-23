@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './availability.css';
 import { AddExceptionDrawer } from './AddExceptionDrawer';
 import { AdminClinicianPicker } from './AdminClinicianPicker';
@@ -64,6 +64,9 @@ export function AvailabilityPage({ session, client: injected, clinician }: Avail
   const [busy, setBusy] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [removing, setRemoving] = useState<AvailabilityException | null>(null);
+  // Latest selected clinician; async results for any other id are stale and ignored.
+  const targetIdRef = useRef<string | null>(null);
+  targetIdRef.current = target?.id ?? null;
 
   // Admins pick from the clinicians who have opened their availability.
   useEffect(() => {
@@ -82,9 +85,10 @@ export function AvailabilityPage({ session, client: injected, clinician }: Avail
     async (id: string) => {
       const dates = Array.from({ length: PREVIEW_DAYS }, (_, i) => localDate(i));
       try {
-        setPreview(await Promise.all(dates.map(async (date) => ({ date, slots: await client.getSlots(id, date) }))));
+        const days = await Promise.all(dates.map(async (date) => ({ date, slots: await client.getSlots(id, date) })));
+        if (targetIdRef.current === id) setPreview(days);
       } catch {
-        setPreview([]);
+        if (targetIdRef.current === id) setPreview([]);
       }
     },
     [client],
@@ -126,10 +130,12 @@ export function AvailabilityPage({ session, client: injected, clinician }: Avail
     onAffected: (a: AffectedAppointment[]) => Conflict,
   ) => {
     if (!target) return;
+    const id = target.id;
     setBusy(true);
     setProblem('');
     try {
       const result = await run();
+      if (targetIdRef.current !== id) return;
       setAvailability(result.availability);
       setDraft(toDraft(result.availability));
       setEditing(true);
@@ -140,8 +146,9 @@ export function AvailabilityPage({ session, client: injected, clinician }: Avail
         setConflict(null);
         setNotice(message);
       }
-      void loadPreview(target.id);
+      void loadPreview(id);
     } catch (err) {
+      if (targetIdRef.current !== id) return;
       if (err instanceof ApiError && err.status === 403) setView('refused');
       else setProblem(err instanceof Error ? err.message : 'Something went wrong');
     } finally {

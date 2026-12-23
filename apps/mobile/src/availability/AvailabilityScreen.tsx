@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { theme } from '../theme';
 import {
@@ -92,6 +92,9 @@ export default function AvailabilityScreen({ session, client: injected, clinicia
   const [exEnd, setExEnd] = useState('');
   const [exNote, setExNote] = useState('');
   const [exMissing, setExMissing] = useState(false);
+  // Latest selected clinician; async results for any other id are stale and ignored.
+  const targetIdRef = useRef<string | null>(null);
+  targetIdRef.current = target?.id ?? null;
 
   useEffect(() => {
     if (!isAdmin) return;
@@ -109,9 +112,10 @@ export default function AvailabilityScreen({ session, client: injected, clinicia
     async (id: string) => {
       const dates = Array.from({ length: PREVIEW_DAYS }, (_, i) => localDate(i));
       try {
-        setPreview(await Promise.all(dates.map(async (date) => ({ date, slots: await client.getSlots(id, date) }))));
+        const days = await Promise.all(dates.map(async (date) => ({ date, slots: await client.getSlots(id, date) })));
+        if (targetIdRef.current === id) setPreview(days);
       } catch {
-        setPreview([]);
+        if (targetIdRef.current === id) setPreview([]);
       }
     },
     [client],
@@ -143,10 +147,12 @@ export default function AvailabilityScreen({ session, client: injected, clinicia
 
   const applyChange = async (run: () => Promise<ChangeResult>, message: string, conflictOf: (a: AffectedAppointment[]) => Conflict) => {
     if (!target) return;
+    const id = target.id;
     setBusy(true);
     setProblem('');
     try {
       const result = await run();
+      if (targetIdRef.current !== id) return;
       setAvailability(result.availability);
       setDraft(toDraft(result.availability));
       setEditing(true);
@@ -157,8 +163,9 @@ export default function AvailabilityScreen({ session, client: injected, clinicia
         setConflict(null);
         setNotice(message);
       }
-      void loadPreview(target.id);
+      void loadPreview(id);
     } catch (err) {
+      if (targetIdRef.current !== id) return;
       if (err instanceof ApiError && err.status === 403) setView('refused');
       else setProblem(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
