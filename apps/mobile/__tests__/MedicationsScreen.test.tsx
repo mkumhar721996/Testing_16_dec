@@ -16,7 +16,9 @@ const metformin = {
 const maria = { id: 'p1', name: 'Maria Okafor', mrn: 'MRN 004821' };
 const session = { getAccessToken: async () => 'fake-token', subject: 'auth0|patient-1' };
 
-const json = (body: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(body), { status }));
+// A plain stub, not a real Response: reading a real body takes macrotasks, which the microtask flush cannot await.
+const json = (body: unknown, status = 200) =>
+  Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) });
 
 function mockApi(opts: { relationship?: 'self' | 'caregiver'; medications: unknown[] }) {
   const patient = { ...maria, relationship: opts.relationship ?? 'self' };
