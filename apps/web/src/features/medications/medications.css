@@ -1,0 +1,13 @@
+.note-row { padding: var(--space-3) 0; border-bottom: var(--border-width) solid var(--color-border); }
+.note-row:last-child { border-bottom: 0; }
+.note-meta { font-size: var(--font-size-sm); color: var(--color-fg-muted); }
+.med-row { display: grid; grid-template-columns: 1fr; gap: var(--space-1) var(--space-3); align-items: center; }
+.med-name { font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
+@media (min-width: 768px) { .med-row { grid-template-columns: 2fr 1.5fr 1fr 1fr auto; } }
+.drawer { display: flex; flex-direction: column; }
+.drawer-head, .drawer-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2); padding: var(--space-3); }
+.drawer-body { padding: var(--space-3); overflow-y: auto; flex: 1; }
+.drawer-foot { border-top: var(--border-width) solid var(--color-border); justify-content: flex-end; }
+.patient-bar { padding: var(--space-3); background: var(--color-bg-subtle); border-radius: var(--radius-md); }
+.page-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.hit { padding: var(--space-2) 0; }
