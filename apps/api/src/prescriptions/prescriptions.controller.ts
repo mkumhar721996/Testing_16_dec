@@ -9,6 +9,7 @@ import {
   Req,
   UseGuards,
 } from '@nestjs/common';
+import { AuthGuard } from '../auth/auth.guard';
 import { AuthUser, Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 import { parseCreatePrescription } from './dto';
@@ -16,7 +17,7 @@ import { PrescriptionsService } from './prescriptions.service';
 import { Prescription } from './types';
 
 @Controller('patients/:patientId/prescriptions')
-@UseGuards(RolesGuard)
+@UseGuards(AuthGuard, RolesGuard)
 export class PrescriptionsController {
   constructor(private readonly service: PrescriptionsService) {}
 

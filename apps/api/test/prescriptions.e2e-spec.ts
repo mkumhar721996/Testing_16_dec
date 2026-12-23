@@ -1,4 +1,5 @@
-import { INestApplication } from '@nestjs/common';
+import { ExecutionContext, INestApplication } from '@nestjs/common';
+import { AuthGuard } from '../src/auth/auth.guard';
 import { Test } from '@nestjs/testing';
 import { NextFunction, Request, Response } from 'express';
 import request from 'supertest';
@@ -40,9 +41,11 @@ describe('Prescriptions API (e2e)', () => {
       .useValue(repo)
       .overrideProvider(ALLERGY_READER)
       .useValue({ listForPatient: async () => [{ name: 'Penicillin (rash)' }] })
+      .overrideGuard(AuthGuard)
+      .useValue({ canActivate: (ctx: ExecutionContext) => Boolean(ctx.switchToHttp().getRequest().user) })
       .compile();
     app = moduleRef.createNestApplication();
-    // Stands in for the Auth0 token-validation guard of the Identity epic.
+    // Stands in for token validation (AuthGuard has its own unit tests); it sets the user from a header.
     app.use((req: Request & { user?: unknown }, _res: Response, next: NextFunction) => {
       const header = req.headers['x-test-user'];
       if (typeof header === 'string') req.user = JSON.parse(header);
