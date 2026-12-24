@@ -1,0 +1,115 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000
+security:
+  - bearerAuth: []
+paths:
+  /medications:
+    get:
+      summary: The patient's doctor-set medication list (read-only)
+      responses:
+        '200':
+          description: Medications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Medication' }
+  /doses:
+    get:
+      summary: Scheduled doses of one day, with the patient's marks
+      parameters:
+        - name: date
+          in: query
+          required: false
+          description: Calendar date YYYY-MM-DD; defaults to today in the configured timezone
+          schema: { type: string, pattern: '^\d{4}-\d{2}-\d{2}$' }
+      responses:
+        '200':
+          description: Doses
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Dose' }
+        '400': { description: Malformed date }
+  /doses/{doseId}/mark:
+    put:
+      summary: Mark a dose taken or missed (changeable until the end of its scheduled day)
+      parameters:
+        - name: doseId
+          in: path
+          required: true
+          description: '`{medicationId}:{YYYY-MM-DD}:{HH:mm}`'
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [mark]
+              properties:
+                mark: { type: string, enum: [taken, missed] }
+      responses:
+        '200': { description: Marked }
+        '400': { description: mark is not taken or missed }
+        '404': { description: Dose is not scheduled for the patient }
+        '409':
+          description: The scheduled day has passed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  code: { type: string, enum: [DOSE_DAY_PASSED] }
+                  message: { type: string }
+  /adherence/history:
+    get:
+      summary: The patient's own marked doses, newest first, no age cut-off
+      responses:
+        '200':
+          description: History
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/HistoryEntry' }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer }
+  schemas:
+    Medication:
+      type: object
+      required: [id, name, strength, times, prescribedOn]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        strength: { type: string }
+        times: { type: array, items: { type: string, pattern: '^\d{2}:\d{2}$' } }
+        prescribedOn: { type: string, format: date }
+    Dose:
+      type: object
+      required: [id, medicationId, name, strength, scheduledDate, scheduledTime, mark, markable]
+      properties:
+        id: { type: string }
+        medicationId: { type: string }
+        name: { type: string }
+        strength: { type: string }
+        scheduledDate: { type: string, format: date }
+        scheduledTime: { type: string }
+        mark: { type: string, enum: [taken, missed], nullable: true }
+        markable: { type: boolean }
+    HistoryEntry:
+      type: object
+      required: [doseId, scheduledDate, scheduledTime, medicationName, strength, mark]
+      properties:
+        doseId: { type: string }
+        scheduledDate: { type: string, format: date }
+        scheduledTime: { type: string }
+        medicationName: { type: string }
+        strength: { type: string }
+        mark: { type: string, enum: [taken, missed] }
