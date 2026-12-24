@@ -1,5 +1,8 @@
 import { has, installFakeApi, press, renderScreen, sample, text, type } from './support';
 
+// The first render cold-loads React Native and the screen, which takes ~5s, the default timeout.
+jest.setTimeout(20000);
+
 describe('ReadingForm', () => {
   it('offers the units of each type', async () => {
     installFakeApi([]);
