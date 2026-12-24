@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Common API
+  version: 1.0.0
+paths:
+  /readings:
+    get:
+      summary: List the signed-in patient's readings, newest first (last 30 years)
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: type, in: query, required: false, schema: { $ref: '#/components/schemas/ReadingType' } }
+      responses:
+        '200': { description: Readings, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Reading' } } } } }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '401': { description: No valid Auth0 sign-in }
+        '403': { description: Role is not patient }
+    post:
+      summary: Log a reading
+      security: [{ bearerAuth: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReadingInput' } } }
+      responses:
+        '201': { description: Saved, content: { application/json: { schema: { $ref: '#/components/schemas/Reading' } } } }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '401': { description: No valid Auth0 sign-in }
+        '403': { description: Role is not patient }
+  /readings/{id}:
+    patch:
+      summary: Change a reading of the signed-in patient
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ReadingPatch' } } }
+      responses:
+        '200': { description: Updated, content: { application/json: { schema: { $ref: '#/components/schemas/Reading' } } } }
+        '400': { $ref: '#/components/responses/FieldErrors' }
+        '401': { description: No valid Auth0 sign-in }
+        '403': { description: Reading belongs to another patient, or role is not patient }
+        '404': { description: Unknown reading, or older than 30 years }
+    delete:
+      summary: Delete a reading of the signed-in patient
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Deleted }
+        '401': { description: No valid Auth0 sign-in }
+        '403': { description: Reading belongs to another patient, or role is not patient }
+        '404': { description: Unknown reading, or older than 30 years }
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+  responses:
+    FieldErrors:
+      description: One or more fields are missing or invalid
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [errors]
+            properties:
+              errors:
+                type: array
+                items: { $ref: '#/components/schemas/FieldError' }
+  schemas:
+    ReadingType: { type: string, enum: [weight, blood_pressure, glucose, activity] }
+    FieldError:
+      type: object
+      required: [field, code, message]
+      properties:
+        field: { type: string, description: 'value, systolic, diastolic, unit, measuredAt, type or note' }
+        code: { type: string, enum: [missing, invalid] }
+        message: { type: string }
+    ReadingInput:
+      type: object
+      required: [type, measuredAt]
+      properties:
+        type: { $ref: '#/components/schemas/ReadingType' }
+        value: { type: number, description: 'Weight, glucose or activity amount' }
+        systolic: { type: number, description: 'Blood pressure only' }
+        diastolic: { type: number, description: 'Blood pressure only' }
+        unit: { type: string, description: 'weight kg|lb, glucose mg/dL|mmol/L, activity minutes|steps; blood pressure is always mmHg' }
+        measuredAt: { type: string, format: date-time }
+        note: { type: string, nullable: true }
+        source: { type: string, enum: [web, mobile] }
+    ReadingPatch:
+      type: object
+      properties:
+        value: { type: number }
+        systolic: { type: number }
+        diastolic: { type: number }
+        unit: { type: string }
+        measuredAt: { type: string, format: date-time }
+        note: { type: string, nullable: true }
+    Reading:
+      type: object
+      required: [id, type, value, valueSecondary, unit, measuredAt, note, source]
+      properties:
+        id: { type: string, format: uuid }
+        type: { $ref: '#/components/schemas/ReadingType' }
+        value: { type: number, description: 'Systolic for blood pressure' }
+        valueSecondary: { type: number, nullable: true, description: 'Diastolic for blood pressure' }
+        unit: { type: string }
+        measuredAt: { type: string, format: date-time }
+        note: { type: string, nullable: true }
+        source: { type: string, enum: [web, mobile] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
