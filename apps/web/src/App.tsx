@@ -1,7 +1,14 @@
+import { ReadingsPage } from './readings/ReadingsPage';
+
 export function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
-    </main>
+    <div className="app-shell">
+      <header className="app-header">
+        <span className="app-brand">Workspace</span>
+      </header>
+      <main className="app-main">
+        <ReadingsPage />
+      </main>
+    </div>
   );
 }
