@@ -1,7 +1,18 @@
+import { useState } from 'react';
+import './adherence/adherence.css';
+import { DosesScreen } from './adherence/DosesScreen';
+import { HistoryScreen } from './adherence/HistoryScreen';
+import { MedicationsScreen } from './adherence/MedicationsScreen';
+import type { Screen } from './adherence/screens';
+
 export function App() {
+  const [screen, setScreen] = useState<Screen>('doses');
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50">
-      <h1 className="text-3xl font-bold text-slate-900">Web App</h1>
+    <main className="app-main">
+      {screen === 'doses' && <DosesScreen onNavigate={setScreen} />}
+      {screen === 'medications' && <MedicationsScreen onNavigate={setScreen} />}
+      {screen === 'history' && <HistoryScreen onNavigate={setScreen} />}
     </main>
   );
 }
